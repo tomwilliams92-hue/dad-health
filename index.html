@@ -18,7 +18,7 @@
   --shadow-hover: 0 2px 4px rgb(16 24 40 / .08), 0 8px 24px rgb(16 24 40 / .12);
   --ink: #191919; --ink-2: #5c5c5c; --line: rgb(0 0 0 / .1);
   --accent: #1b64be; --accent-ink: #ffffff; --accent-soft: #e8f1fc;
-  --series-1: #257de0; --band: rgb(10 172 35 / .12); --band-ink: #006c10;
+  --series-1: #257de0; --series-2: #e2621f; --band: rgb(10 172 35 / .12); --band-2: rgb(10 172 35 / .36); --band-ink: #006c10;
   --good: #0aac23; --good-ink: #006c10; --warn: #fbb315; --warn-ink: #7a5200;
   --serious: #f18a59; --serious-ink: #9a3a0d; --critical: #dc3c3d; --critical-ink: #a32021;
   --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
@@ -42,7 +42,7 @@
   --shadow-hover: 0 2px 4px rgb(0 0 0 / .55), 0 10px 28px rgb(0 0 0 / .5);
   --ink: #efefef; --ink-2: #a3a3a3; --line: rgb(255 255 255 / .12);
   --accent: #338ced; --accent-ink: #0b0b0b; --accent-soft: rgb(51 140 237 / .16);
-  --series-1: #338ced; --band: rgb(10 172 35 / .3); --band-ink: #5fd473;
+  --series-1: #338ced; --series-2: #e76624; --band: rgb(10 172 35 / .3); --band-2: rgb(10 172 35 / .62); --band-ink: #5fd473;
   --good-ink: #5fd473; --warn-ink: #fbc54a; --serious-ink: #f5a27a; --critical-ink: #f07a7b;
   --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
   --radius: 16px;
@@ -55,17 +55,18 @@ body {
   background: var(--bg) linear-gradient(180deg, var(--bg-top) 0, var(--bg) 640px) no-repeat;
   font: 400 18px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
 }
-h1, h2, h3 { font-family: var(--head-font); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { font-family: var(--head-font); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: 36px; }
 h2 { font-size: 30px; }
 h3 { font-size: 22px; }
+h4 { font-size: 19px; }
 @media (min-width: 900px) { h1 { font-size: 44px; } h2 { font-size: 36px; } }
 p { margin: 0; }
 a { color: var(--accent); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
 .muted { color: var(--ink-2); }
 .small { font-size: 16px; }
-.mt-8 { margin-top: 8px; } .mt-16 { margin-top: 16px; } .mt-24 { margin-top: 24px; }
+.mt-4 { margin-top: 4px; } .mt-8 { margin-top: 8px; } .mt-16 { margin-top: 16px; } .mt-24 { margin-top: 24px; }
 
 /* Options bar (only shown with #options in the link) */
 .options { display: none; background: #191919; color: #fff; padding: 12px 16px; }
@@ -109,6 +110,12 @@ section.sec:first-of-type { margin-top: 32px; }
 @media (min-width: 900px) {
   .grid.g2 { grid-template-columns: 1fr 1fr; }
   .grid.g2.stretch { align-items: stretch; }
+  #bp-grid { grid-template-areas: "latest ladder" "urgent ladder" "zone risk"; }
+  #bp-grid > [data-area="latest"] { grid-area: latest; }
+  #bp-grid > [data-area="ladder"] { grid-area: ladder; }
+  #bp-grid > [data-area="urgent"] { grid-area: urgent; }
+  #bp-grid > [data-area="zone"] { grid-area: zone; }
+  #bp-grid > [data-area="risk"] { grid-area: risk; }
 }
 
 /* Summary tiles */
@@ -165,6 +172,33 @@ a.tile:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); tra
 .legend { display: flex; gap: 16px; font-size: 16px; color: var(--ink-2); margin-top: 8px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; background: var(--series-1); }
 .legend i.circle { border-radius: 50%; background: transparent; border: 2px solid var(--series-1); }
+.legend svg.key { vertical-align: -1px; margin-right: 6px; }
+
+/* Level ladders (blood pressure levels, how hard exercise feels) */
+.ladder { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.ladder li { display: grid; gap: 4px; padding: 12px 12px 12px 16px; border-radius: 8px; border-left: 4px solid var(--c, var(--line)); background: var(--t, transparent); }
+.ladder .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#bp-ladder .top .nums { flex-basis: 100%; }
+.ladder .nums { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ladder .what { font-size: 16px; color: var(--ink-2); }
+.you-tag { font-size: 15px; font-weight: 700; line-height: 1.6; background: var(--ink); color: var(--card); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+.ladder .l-good { --c: var(--good); --t: rgb(10 172 35 / .08); }
+.ladder .l-warn { --c: var(--warn); --t: rgb(251 179 21 / .12); }
+.ladder .l-serious { --c: var(--serious); --t: rgb(241 138 89 / .1); }
+.ladder .l-serious2 { --c: var(--serious); --t: rgb(241 138 89 / .2); }
+.ladder .l-critical { --c: var(--critical); --t: rgb(220 60 61 / .1); }
+.ladder .l-plain { --c: var(--line); --t: transparent; }
+.ladder .l-aim { --c: var(--good); --t: var(--band); }
+
+/* Risk bars */
+.risk { display: grid; gap: 12px; margin-top: 16px; }
+.risk .row { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; }
+.risk .lab { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.risk .track { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.risk .bar { flex-shrink: 0; height: 24px; border-radius: 0 4px 4px 0; background: var(--series-1); transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+.reveal:not(.in) .risk .bar { width: 0 !important; }
+.risk .val { font-size: 16px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .risk .bar { transition: none; } }
 .tip { position: absolute; pointer-events: none; background: var(--raised); color: var(--ink); border: 1px solid var(--line);
   border-radius: 8px; padding: 8px 12px; font-size: 16px; line-height: 1.35; white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / .12);
   opacity: 0; transform: scale(.95); transform-origin: bottom center; transition: opacity .12s ease-out, transform .12s ease-out; z-index: 5; }
@@ -290,6 +324,7 @@ footer p + p { margin-top: 8px; }
     <div class="strip">
       <a href="#summary">Summary</a>
       <a href="#bp">Blood pressure</a>
+      <a href="#hr">Heart rate</a>
       <a href="#log">Add a reading</a>
       <a href="#weight">Weight</a>
       <a href="#bloods">Blood tests</a>
@@ -313,39 +348,83 @@ footer p + p { margin-top: 8px; }
       <h2>Blood pressure</h2>
       <p>Two numbers. The top one is the pressure when your heart beats. The bottom one is when it rests between beats.</p>
     </div>
-    <div class="grid g2">
-      <div class="card reveal">
+    <div class="grid g2" id="bp-grid">
+      <div class="card reveal" data-area="latest">
         <div class="card-head">
           <div><h3>Latest reading</h3><p class="card-sub" id="bp-latest-label"></p></div>
           <span id="bp-latest-pill"></span>
         </div>
         <div class="bignum"><span class="n" id="bp-latest">–</span><span class="u">mmHg</span></div>
         <p class="mt-16" id="bp-latest-text"></p>
-        <div class="chart" id="chart-sys" style="margin-top:24px"></div>
-        <div class="chart" id="chart-dia"></div>
-        <div class="legend" id="bp-legend"></div>
-        <p class="small muted mt-16" id="bp-older" hidden></p>
+        <div class="legend" id="bp-legend" style="margin-top:24px"></div>
+        <div class="chart" id="chart-bp"></div>
+        <p class="small muted mt-8" id="bp-bands"></p>
+        <p class="small muted mt-8" id="bp-older" hidden></p>
       </div>
 
-      <div class="grid">
-        <div class="card reveal">
-          <div class="card-head"><h3>What the numbers mean</h3></div>
-          <dl class="facts scale">
-            <div><dt><span class="pill good"></span></dt><dd>90/60 to 120/80</dd></div>
-            <div><dt><span class="pill warn"></span></dt><dd>121/81 to 139/89</dd></div>
-            <div><dt><span class="pill serious"></span></dt><dd>140/90 or more at the surgery<br>135/85 or more at home</dd></div>
-            <div><dt><span class="pill critical"></span></dt><dd>180/120 or more</dd></div>
-          </dl>
-          <p class="note small mt-24">High blood pressure is very common at your age. About 6 in 10 people over 65 in England have it, and it is very treatable. Home readings run a bit lower than ones taken at the surgery.</p>
+      <div class="card reveal" data-area="ladder">
+          <div class="card-head"><div><h3>What the numbers mean</h3><p class="card-sub">From healthy to very high. UK (NHS and NICE) levels.</p></div></div>
+          <ol class="ladder" id="bp-ladder">
+            <li class="l-good" data-z="good"><div class="top"><span class="pill good"></span><span class="nums">90/60 to 120/80</span></div><span class="what">Where you want to be.</span></li>
+            <li class="l-warn" data-z="warn"><div class="top"><span class="pill warn"></span><span class="nums">Over 120/80</span></div><span class="what">Above 120/80 but under the high line. Not high yet. A good time to make changes.</span></li>
+            <li class="l-serious" data-z="high1"><div class="top"><span class="pill serious"></span><span class="nums">Home 135/85 · Surgery 140/90</span></div><span class="what">High (stage 1). Your GP will look at your overall heart risk. Daily changes first, and tablets may be offered.</span></li>
+            <li class="l-serious2" data-z="high2"><div class="top"><span class="pill serious"></span><span class="nums">Home 150/95 · Surgery 160/100</span></div><span class="what">High (stage 2). GPs usually suggest tablets as well as daily changes.</span></li>
+            <li class="l-critical" data-z="critical"><div class="top"><span class="pill critical"></span><span class="nums">180/120 or more</span></div><span class="what">Very high. Follow the red box below.</span></li>
+          </ol>
+          <p class="small muted mt-16">Only one number needs to be over a line to count. Under 90/60 is low: mention it to your GP if you feel dizzy or faint.</p>
+          <p class="note small mt-16">High blood pressure is very common at your age. About 6 in 10 people over 65 in England have it, and it is very treatable. In the US, the American Heart Association counts 130/80 as high, so the aim on both sides of the Atlantic is to get under 130/80 if you can.</p>
         </div>
 
-        <div class="card urgent reveal">
+      <div class="card urgent reveal" data-area="urgent">
           <h3>If a reading is 180/120 or higher</h3>
           <p class="mt-8">Sit quietly for 5 minutes and measure again. If it is still that high, ring your GP today, or 111 if they are closed.</p>
           <p class="mt-8"><b>Ring 999</b> if you also have chest pain, are short of breath, have weakness on one side, trouble speaking, blurred vision or a sudden bad headache.</p>
         </div>
+
+      <div class="card reveal" data-area="zone">
+        <div class="card-head"><div><h3>Where your readings fall</h3><p class="card-sub">Each dot is one home reading: top number up the side, bottom number along the bottom.</p></div></div>
+        <div class="chart" id="chart-zone" style="margin-top:16px"></div>
+        <p class="mt-16" id="zone-text"></p>
+        <p class="small muted mt-8">Lines are for home readings. At the surgery, each line is 5 higher.</p>
+      </div>
+      <div class="card reveal" data-area="risk">
+        <div class="card-head"><div><h3>Why bringing it down matters</h3><p class="card-sub">Risk of dying from a heart attack or stroke, compared with a top number of 120.</p></div></div>
+        <div class="risk" id="risk"></div>
+        <p class="mt-16">Each 20 points on the top number roughly doubles the risk. Over 70 the jumps are a little smaller, but the pattern holds.</p>
+        <p class="note small mt-16"><b>The good news:</b> it works both ways. Bringing the top number down by just 10 cuts the chance of a heart attack or stroke by about a fifth.</p>
       </div>
     </div>
+  </section>
+
+  <!-- 2b Heart rate -->
+  <section class="sec" id="hr">
+    <div class="sec-head reveal">
+      <h2>Heart rate</h2>
+      <p>How many times your heart beats in a minute. Your blood pressure monitor shows it too, usually marked “Pulse” or with a small heart.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card reveal">
+        <div class="card-head"><div><h3>Resting pulse</h3><p class="card-sub" id="hr-label">Sitting quietly, beats a minute</p></div><span id="hr-pill"></span></div>
+        <div class="chart" id="chart-hr" style="margin-top:24px"></div>
+        <p class="mt-16" id="hr-text"></p>
+        <p class="small muted mt-16">Fit people often sit under 60, and that is fine. Regular sweaty exercise brings it down over a few months. Talk to your GP if it is often over 100 when resting, or if you feel dizzy, faint or your heart flutters or skips.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-head"><div><h3>Pulse when exercising</h3><p class="card-sub">Target ranges for age 67, beats a minute</p></div></div>
+        <div class="chart" id="chart-hrx" style="margin-top:24px"></div>
+        <p class="mt-16">Your heart's top speed is roughly 220 minus your age: about 153. Moderate exercise is half to 70% of that, vigorous is 70 to 85%.</p>
+        <h4 class="mt-24">How hard does it feel?</h4>
+        <p class="small muted mt-4">The 6 to 20 effort scale UK heart rehab teams use.</p>
+        <ol class="ladder">
+          <li class="l-plain"><div class="top"><span class="nums">6 to 10 · Very light</span></div><span class="what">Easy. You could chat or sing.</span></li>
+          <li class="l-plain"><div class="top"><span class="nums">11 to 12 · Light</span></div><span class="what">Warm, breathing a bit faster. Good for warming up.</span></li>
+          <li class="l-aim"><div class="top"><span class="nums">13 to 14 · Somewhat hard</span><span class="you-tag">Aim here</span></div><span class="what">Sweaty and puffed. You can talk in short sentences but couldn't sing. Most of your 30 minutes.</span></li>
+          <li class="l-plain"><div class="top"><span class="nums">15 to 16 · Hard</span></div><span class="what">Only a few words at a time. Short bursts, once you are fitter.</span></li>
+          <li class="l-warn"><div class="top"><span class="nums">17 to 20 · Very hard</span></div><span class="what">Too hard for now. Ease off.</span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="note small mt-16 reveal"><b>On blood pressure tablets?</b> Some slow the pulse, so the numbers above will read low. These usually have names ending in “-olol”, such as bisoprolol. If you take one, go by how hard it feels and the talk test instead, and ask your GP or practice nurse what range suits you.</p>
   </section>
 
   <!-- 3 Log -->
@@ -451,7 +530,7 @@ footer p + p { margin-top: 8px; }
     <div class="grid g2 stretch">
       <div class="card first reveal">
         <div class="rec-head"><span class="num">1</span><h3>Check your blood pressure at home for a week</h3></div>
-        <p class="mt-16 small muted">The only reading on your results is from the surgery in July 2025, and readings there often come out higher. Use an upper-arm monitor (the British and Irish Hypertension Society keeps a list of tested ones, most around £20 to £40). Take 2 readings a minute apart, morning and evening, for 7 days.</p>
+        <p class="mt-16 small muted">You have made a good start, and your latest readings are well down. Keep going for a full week so your GP has a fair picture: 2 readings a minute apart, morning and evening, sitting quietly first. Write down the pulse too.</p>
         <a class="link-arrow mt-8" href="#log">Add a reading →</a>
       </div>
       <div class="card first reveal">
@@ -495,7 +574,7 @@ footer p + p { margin-top: 8px; }
         <dl class="facts">
           <div><dt>How often</dt><dd>4 to 5 times a week</dd></div>
           <div><dt>How long</dt><dd>30 minutes each time</dd></div>
-          <div><dt>How hard</dt><dd>A bit sweaty, puffed, but can still talk</dd></div>
+          <div><dt>How hard</dt><dd>A bit sweaty, puffed, but can still talk. <a href="#hr">See the heart rate guide</a></dd></div>
           <div><dt>Strength</dt><dd>2 days a week: weights, bands or heavy gardening</dd></div>
         </dl>
       </div>
@@ -518,6 +597,7 @@ footer p + p { margin-top: 8px; }
   <footer>
     <p>This page puts your GP results into plain English. It does not replace your GP. Don't start, stop or change any medicine without talking to them.</p>
     <p>Normal ranges are the lab's ranges printed on your results. Healthy targets: NHS. Typical figures for your age: Health Survey for England (BMI, blood pressure) and the National Kidney Foundation (kidney function). Exercise advice and videos: NHS and British Heart Foundation.</p>
+    <p>Blood pressure levels: NICE guideline NG136 (UK) and the American Heart Association 2025 guideline. Risk bars: Lewington and others, The Lancet 2002, and Ettehad and others, The Lancet 2016. Heart rate: American Heart Association target heart rates. Effort scale: Borg scale as used by BACPR and ACPICR cardiac rehab.</p>
     <p>Updated 17 December 2026.</p>
   </footer>
 </div>
@@ -572,8 +652,20 @@ footer p + p { margin-top: 8px; }
     if (sys < 90 || dia < 60) return { kind: "warn", label: "Low", text: "This is on the low side. Mention it to your GP if you feel dizzy or faint." };
     return { kind: "good", label: "Healthy", text: "This is in the healthy range." };
   }
+  function bpZone(s, d, where) {
+    const gp = where === "gp";
+    if (s >= 180 || d >= 120) return "critical";
+    if (s >= (gp ? 160 : 150) || d >= (gp ? 100 : 95)) return "high2";
+    if (s >= (gp ? 140 : 135) || d >= (gp ? 90 : 85)) return "high1";
+    if (s > 120 || d > 80) return "warn";
+    if (s < 90 || d < 60) return "low";
+    return "good";
+  }
+  const ZONE_NAME = { critical: "very high", high2: "high (stage 2)", high1: "high (stage 1)", warn: "above ideal", low: "low", good: "healthy" };
+  const ZONE_RANK = { low: 0, good: 0, warn: 1, high1: 2, high2: 3, critical: 4 };
+  const cap = t => t[0].toUpperCase() + t.slice(1);
   const WHERE = { home: "home", gp: "GP surgery", pharmacy: "chemist", "GP surgery": "GP surgery" };
-  document.querySelectorAll(".facts.scale .pill").forEach(p => { const k = p.classList[1]; p.innerHTML = ICONS[k] + BP_LABEL[k]; });
+  document.querySelectorAll("#bp-ladder .pill").forEach(p => { const k = p.classList[1], z = p.closest("li").dataset.z; p.innerHTML = ICONS[k] + ({ high1: "High, stage 1", high2: "High, stage 2" }[z] || BP_LABEL[k]); });
 
   /* ---------- readings store ---------- */
   const KEY = "dh-readings";
@@ -663,8 +755,168 @@ footer p + p { margin-top: 8px; }
       const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(wr.width - tw, left - tw / 2)) + "px"; tip.style.top = (top - tip.offsetHeight - 14) + "px";
     }
     const hide = () => { tip.classList.remove("on"); cross.setAttribute("opacity", 0); };
-    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });
   }
+
+  /* ---------- blood pressure: top and bottom numbers on one chart ---------- */
+  function bpChart(wrap, o) {
+    wrap.innerHTML = `<div class="title">${o.title}</div>`;
+    const W = chartW(wrap), Hh = W > 480 ? 380 : 340, m = { l: 40, r: 88, t: 28, b: 28 }, yMin = 50, yMax = 200, F = "Atkinson Hyperlegible, sans-serif";
+    const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": o.label });
+    wrap.appendChild(svg);
+    const rs = o.readings;
+    const tA = Math.min(...rs.map(r => r.t)), tB = Math.max(...rs.map(r => r.t)), pad = o.padT || Math.max((tB - tA) * 0.08, 45 * 864e5), t0 = tA - pad, t1 = tB + pad;
+    const plotR = W - m.r;
+    const X = t => m.l + (t - t0) / (t1 - t0) * (plotR - m.l);
+    const Y = v => m.t + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * (Hh - m.t - m.b);
+    const ax = el("g", { class: "axis" }, svg);
+    for (let v = 60; v <= yMax; v += 20) {
+      el("line", { x1: m.l, x2: plotR, y1: Y(v), y2: Y(v), "stroke-width": 1 }, ax);
+      el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, ax).textContent = v;
+    }
+    const lab = (y, txt, bold, fill) => { const t = el("text", { x: plotR + 8, y: y + 5, fill, "font-size": 15, "font-weight": bold ? 700 : 400, "font-family": F }, svg); t.textContent = txt; };
+    // each green band is the healthy range for ONE of the numbers, so say which
+    [[90, 120, "for top"], [60, 80, "for bottom"]].forEach(([a, b, w]) => {
+      el("rect", { x: m.l, y: Y(b), width: plotR - m.l, height: Y(a) - Y(b), fill: css("--band") }, svg);
+      const c = (Y(a) + Y(b)) / 2;
+      lab(c - 9, "Healthy", true, css("--band-ink")); lab(c + 9, w, false, css("--band-ink"));
+    });
+    [o.hiS, o.hiD].forEach(v => {
+      el("line", { x1: m.l, x2: plotR, y1: Y(v), y2: Y(v), stroke: css("--ink-2"), "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+      lab(Y(v), "High", false, css("--ink-2"));
+    });
+    if (o.dayLines) for (let d = Math.ceil(t0 / 864e5) * 864e5; d < t1; d += 864e5) {
+      const dd = new Date(d); dd.setHours(0, 0, 0, 0); const x = X(+dd);
+      if (x > m.l + 2 && x < plotR - 2) el("line", { x1: x, x2: x, y1: m.t, y2: Hh - m.b, "stroke-width": 1, opacity: .6 }, ax);
+    }
+    const seen = new Set(); let lastR = -Infinity;
+    o.xTicks.map(t => typeof t === "number" ? { t, label: fmtShort(new Date(t)) } : t).forEach(({ t, label }) => {
+      const x = X(t), hw = label.length * 4.5;
+      if (seen.has(label) || x - hw < lastR + 8) return; seen.add(label); lastR = x + hw;
+      el("text", { x, y: Hh - 6, "text-anchor": "middle" }, ax).textContent = label;
+    });
+    const s1 = css("--series-1"), s2 = css("--series-2"), surf = css("--card"), ink2 = css("--ink-2");
+    // a faint stem joins each reading's two numbers
+    rs.forEach(r => el("line", { x1: X(r.t), x2: X(r.t), y1: Y(r.sys), y2: Y(r.dia), stroke: ink2, "stroke-width": 2, opacity: .22 }, svg));
+    [["sys", s1], ["dia", s2]].forEach(([k, c]) => {
+      if (rs.length > 1) el("path", { d: rs.map((r, i) => `${i ? "L" : "M"}${X(r.t).toFixed(1)},${Y(r[k]).toFixed(1)}`).join(""), fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    });
+    rs.forEach(r => {
+      const x = X(r.t), home = r.where !== "gp";
+      el("circle", { cx: x, cy: Y(r.sys), r: home ? 5 : 6, fill: home ? surf : s1, stroke: home ? s1 : surf, "stroke-width": home ? 2.5 : 2 }, svg);
+      el("rect", { x: x - 5, y: Y(r.dia) - 5, width: 10, height: 10, rx: 2, fill: home ? surf : s2, stroke: home ? s2 : surf, "stroke-width": home ? 2.5 : 2 }, svg);
+    });
+    const halo = { fill: css("--ink"), "font-size": 15, "font-weight": 700, "font-family": F, stroke: surf, "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round", "text-anchor": "middle" };
+    const lines = [Y(o.hiS), Y(o.hiD), Y(90), Y(120), Y(60), Y(80)];
+    const clear = y => lines.every(l => l < y - 13 || l > y + 3); // text box runs from y-12 to y+2
+    // name the two lines at the first reading, well away from the labels in the right margin
+    const first = rs[0];
+    [["Top", first.sys, [-14, 26, -24, 36]], ["Bottom", first.dia, [-14, -24, 26, 36]]].forEach(([t, v, offs]) => {
+      const ys = offs.map(d => Y(v) + d).filter(y => y > m.t && y < Hh - m.b + 2);
+      const y = ys.find(clear) ?? ys[0];
+      const n = el("text", { ...halo, x: X(first.t), y }, svg); n.textContent = t;
+      const hw = (n.getComputedTextLength ? n.getComputedTextLength() : 40) / 2;
+      n.setAttribute("x", Math.max(m.l + hw, Math.min(plotR - hw, X(first.t))));
+    });
+
+    const cross = el("line", { y1: m.t, y2: Hh - m.b, stroke: ink2, "stroke-width": 1, opacity: 0 }, svg);
+    const hit = el("rect", { x: m.l - 16, y: 0, width: plotR - m.l + 32, height: Hh, fill: "transparent", style: "cursor:crosshair" }, svg);
+    const tip = tipFor(wrap);
+    function show(evt) {
+      const r = svg.getBoundingClientRect(), sx = (evt.clientX - r.left) / r.width * W;
+      let best = rs[0]; rs.forEach(p => { if (Math.abs(X(p.t) - sx) < Math.abs(X(best.t) - sx)) best = p; });
+      const px = X(best.t); cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("opacity", .5);
+      tip.innerHTML = `<b>${best.sys}/${best.dia} mmHg</b> · ${cap(ZONE_NAME[bpZone(best.sys, best.dia, best.where)])}<br><span class="muted">${fmtD(new Date(best.t))} · ${esc(best.sub)}</span>`;
+      tip.classList.add("on");
+      const wr = wrap.getBoundingClientRect(), left = r.left - wr.left + px / W * r.width, top = r.top - wr.top + Y(best.sys) / Hh * r.height;
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(wr.width - tw, left - tw / 2)) + "px"; tip.style.top = (top - tip.offsetHeight - 14) + "px";
+    }
+    const hide = () => { tip.classList.remove("on"); cross.setAttribute("opacity", 0); };
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });
+  }
+
+  /* ---------- where readings fall: top number against bottom number ---------- */
+  function zoneChart(wrap, rs) {
+    wrap.innerHTML = "";
+    const W = chartW(wrap), Hh = Math.round(Math.max(320, Math.min(400, W * 0.9))), m = { l: 44, r: 16, t: 32, b: 56 }, F = "Atkinson Hyperlegible, sans-serif";
+    const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Blood pressure zones with home readings" });
+    wrap.appendChild(svg);
+    const x0 = 40, x1 = 130, y0 = 80, y1 = 200;
+    const X = v => m.l + (Math.max(x0, Math.min(x1, v)) - x0) / (x1 - x0) * (W - m.l - m.r);
+    const Y = v => m.t + (1 - (Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0)) * (Hh - m.t - m.b);
+    const surf = css("--card"), ink = css("--ink"), ink2 = css("--ink-2");
+    const k = document.documentElement.dataset.style === "night" ? 1.9 : 1, a = v => +(v * k).toFixed(2); // dark cards need stronger tints
+    // Zones nest from the outside in. Each sits on a plain card-coloured base so tints don't mix.
+    const Z = [
+      { d: 130, s: 200, fill: `rgb(220 60 61 / ${a(.2)})`, name: "Very high" },
+      { d: 120, s: 180, fill: `rgb(241 138 89 / ${a(.34)})`, name: "High, stage 2" },
+      { d: 95, s: 150, fill: `rgb(241 138 89 / ${a(.17)})`, name: "High, stage 1" },
+      { d: 85, s: 135, fill: `rgb(251 179 21 / ${a(.22)})`, name: "Above ideal" },
+      { d: 80, s: 120, fill: `rgb(128 128 128 / ${a(.12)})`, name: "Low" }
+    ];
+    Z.forEach(z => {
+      const a = { x: X(x0), y: Y(z.s), width: X(z.d) - X(x0), height: Y(y0) - Y(z.s) };
+      el("rect", { ...a, fill: surf }, svg); el("rect", { ...a, fill: z.fill, stroke: surf, "stroke-width": 2 }, svg);
+    });
+    el("rect", { x: X(60), y: Y(120), width: X(80) - X(60), height: Y(90) - Y(120), fill: surf, stroke: surf, "stroke-width": 2 }, svg);
+    el("rect", { x: X(60), y: Y(120), width: X(80) - X(60), height: Y(90) - Y(120), fill: `rgb(10 172 35 / ${a(.28)})` }, svg);
+    const txt = (x, y, t, at = {}) => { const n = el("text", { x, y, fill: ink, "font-size": 15, "font-weight": 700, "font-family": F, ...at }, svg); n.textContent = t; return n; };
+    const ax = el("g", { class: "axis" }, svg);
+    for (let v = 80; v <= 200; v += 20) el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, ax).textContent = v;
+    for (let v = 40; v <= 120; v += 20) el("text", { x: X(v), y: Hh - m.b + 22, "text-anchor": "middle" }, ax).textContent = v;
+    el("text", { x: 0, y: 16, fill: ink2, "font-size": 15, "font-family": F }, svg).textContent = "↑ Top number";
+    el("text", { x: W - m.r, y: Hh - 4, "text-anchor": "end", fill: ink2, "font-size": 15, "font-family": F }, svg).textContent = "Bottom number →";
+    const s1 = css("--series-1");
+    if (rs.length > 1) el("path", { d: rs.map((r, i) => `${i ? "L" : "M"}${X(r.dia).toFixed(1)},${Y(r.sys).toFixed(1)}`).join(""), fill: "none", stroke: ink2, "stroke-width": 1.5, opacity: .4, "stroke-dasharray": "3 4" }, svg);
+    rs.forEach((r, i) => el("circle", { cx: X(r.dia), cy: Y(r.sys), r: i === rs.length - 1 ? 9 : 6, fill: s1, stroke: surf, "stroke-width": 2 }, svg));
+    // Labels go on top, each in the first spot that misses the dots and the labels already placed.
+    const taken = rs.map((r, i) => { const rr = (i === rs.length - 1 ? 9 : 6) + 3; return { x: X(r.dia) - rr, y: Y(r.sys) - rr, w: rr * 2, h: rr * 2 }; });
+    const meets = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
+    const place = (t, cands, at, inside = () => true) => {
+      const n = txt(0, 0, t, at); let box = null;
+      for (const [x, y, anchor] of cands) {
+        n.setAttribute("x", x); n.setAttribute("y", y); n.setAttribute("text-anchor", anchor || "start");
+        const b = n.getBBox(); box = { x: b.x - 4, y: b.y - 2, w: b.width + 8, h: b.height + 4 }; // room for the halo
+        if (!b.width || (inside(box) && !taken.some(q => meets(q, box)))) break;
+        box = null;
+      }
+      if (!box) { const [x, y, anchor] = cands[0]; n.setAttribute("x", x); n.setAttribute("y", y); n.setAttribute("text-anchor", anchor || "start"); const b = n.getBBox(); box = { x: b.x, y: b.y, w: b.width, h: b.height }; }
+      taken.push(box); return n;
+    };
+    const inPlot = b => b.x >= 0 && b.x + b.w <= W && b.y >= m.t && b.y + b.h <= Hh - m.b;
+    const halo = { stroke: surf, "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" };
+    // the green box label stays inside the green box
+    const hx = (X(60) + X(80)) / 2, inGreen = b => b.y >= Y(120) && b.y + b.h <= Y(90);
+    place("Healthy", [105, 112, 98, 115, 95].map(v => [hx, Y(v) + 5, "middle"]), { fill: css("--band-ink") }, inGreen);
+    // each zone label stays in its own strip: between its top line and the next zone's top line
+    Z.forEach((z, i) => {
+      const inner = Z[i + 1], top = Y(z.s), bot = inner ? Y(inner.s) : Y(y0), right = X(z.d);
+      const inside = inner ? b => b.y >= top && b.y + b.h <= bot && b.x + b.w <= right : b => b.y >= Y(120) && b.y + b.h <= Y(y0) && (b.x + b.w <= X(60) || b.y >= Y(90));
+      const ys = inner ? [(top + bot) / 2 + 5, top + 16, bot - 4] : [Y(85) + 5, Y(100) + 5, Y(110) + 5];
+      const cands = ys.flatMap(y => [[X(x0) + 8, y, "start"], [right - 8, y, "end"]]);
+      place(z.name, cands, {}, inside);
+    });
+    // the reading labels go last so they step round the zone names
+    if (rs.length) {
+      const f = rs[0], l = rs[rs.length - 1], lx = X(l.dia), ly = Y(l.sys), fx = X(f.dia), fy = Y(f.sys);
+      place("Latest", [[lx, ly - 16, "middle"], [lx + 8, ly - 14, "start"], [lx + 16, ly + 5, "start"], [lx + 16, ly - 6, "start"], [lx + 16, ly + 16, "start"], [lx, ly - 28, "middle"], [lx - 16, ly + 5, "end"], [lx, ly + 30, "middle"]], halo, inPlot);
+      if (rs.length > 1) place(fmtShort2(f.date), [[fx + 4, fy - 12, "end"], [fx, fy - 14, "middle"], [fx + 12, fy + 5, "start"], [fx - 12, fy + 5, "end"], [fx, fy + 24, "middle"]], halo, inPlot);
+    }
+    if (!rs.length) return;
+    const tip = tipFor(wrap);
+    const hit = el("rect", { x: 0, y: 0, width: W, height: Hh, fill: "transparent" }, svg);
+    function show(evt) {
+      const b = svg.getBoundingClientRect(), sx = (evt.clientX - b.left) / b.width * W, sy = (evt.clientY - b.top) / b.height * Hh;
+      let best = rs[0], bd = Infinity; rs.forEach(r => { const dd = (X(r.dia) - sx) ** 2 + (Y(r.sys) - sy) ** 2; if (dd < bd) { bd = dd; best = r; } });
+      tip.innerHTML = `<b>${best.sys}/${best.dia} mmHg</b> · ${cap(ZONE_NAME[bpZone(best.sys, best.dia, best.where)])}<br><span class="muted">${fmtD(parseD(best.date))}</span>`;
+      tip.classList.add("on");
+      const wr = wrap.getBoundingClientRect(), left = b.left - wr.left + X(best.dia) / W * b.width, top = b.top - wr.top + Y(best.sys) / Hh * b.height;
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(wr.width - tw, left - tw / 2)) + "px"; tip.style.top = (top - tip.offsetHeight - 16) + "px";
+    }
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") tip.classList.remove("on"); });
+  }
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".chart")) document.querySelectorAll(".tip.on").forEach(t => t.classList.remove("on")); });
+  const fmtShort2 = s => { const d = parseD(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
 
   /* ---------- range bar: where the latest value sits ---------- */
   function rangeBar(wrap, o) {
@@ -682,6 +934,7 @@ footer p + p { margin-top: 8px; }
       if (!k.noLine) el("line", { x1: X(k.v), x2: X(k.v), y1: y - 6, y2: y, stroke: css("--ink-2"), "stroke-width": 1.5 }, svg);
       const t = el("text", { x: X(k.v), y: y - 10, "text-anchor": k.anchor || "middle", fill: css("--ink-2"), "font-size": 15, "font-family": f }, svg); t.textContent = k.label;
     });
+    if (o.value == null) return;
     const g = el("g", { class: "marker", transform: `translate(${reduce ? X(o.value) : X(o.min)},0)` }, svg);
     el("circle", { cx: 0, cy: y + h / 2, r: 9, fill: css("--series-1"), stroke: css("--card"), "stroke-width": 3 }, g);
     requestAnimationFrame(() => requestAnimationFrame(() => g.setAttribute("transform", `translate(${X(o.value)},0)`)));
@@ -733,13 +986,55 @@ footer p + p { margin-top: 8px; }
     } else ts = shown.map(r => +parseD(r.date) + DAY / 2);
     // "High" starts at 135/85 for home readings and 140/90 at the surgery.
     const allHome = shown.every(r => r.where !== "gp"), hiS = allHome ? 135 : 140, hiD = allHome ? 85 : 90;
-    trendChart($("#chart-sys"), { title: "Top number", points: mk("sys"), yMin: 80, yMax: 200, yTicks: [80, 100, 120, 140, 160, 180, 200], band: [90, 120], bandLabel: "Healthy", lines: [{ v: hiS, label: "High" }, { v: 180, label: "Very high" }], unit: "mmHg", xTicks: ts, padT, dayLines, noLast: dayLines, height: 200 });
-    trendChart($("#chart-dia"), { title: "Bottom number", points: mk("dia"), yMin: 40, yMax: 130, yTicks: [40, 60, 80, 100, 120], band: [60, 80], bandLabel: "Healthy", lines: [{ v: hiD, label: "High" }, { v: 120, label: "Very high" }], unit: "mmHg", xTicks: ts, padT, dayLines, noLast: dayLines, height: 180 });
+    const rd = mk("sys").map((p, i) => ({ t: p.t, sys: shown[i].sys, dia: shown[i].dia, where: shown[i].where, sub: p.sub }));
+    bpChart($("#chart-bp"), { title: "Top and bottom numbers", label: "Blood pressure readings: top and bottom numbers", readings: rd, hiS, hiD, xTicks: ts, padT, dayLines });
     const hasHome = shown.some(r => r.where !== "gp"), hasGP = shown.some(r => r.where === "gp");
-    $("#bp-legend").innerHTML = (hasGP ? `<span><i></i>At the surgery</span>` : "") + (hasHome ? `<span><i class="circle"></i>At home</span>` : "") + `<span>- - - High${allHome ? " (home: 135/85)" : ""} and very high</span>`;
+    const key = (sq, c, hollow) => `<svg class="key" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${sq ? `<rect x="2" y="2" width="10" height="10" rx="2"` : `<circle cx="7" cy="7" r="5"`} fill="${hollow ? "none" : c}" stroke="${c}" stroke-width="2"/></svg>`;
+    $("#bp-legend").innerHTML = `<span>${key(false, css("--series-1"), allHome)}Top number</span><span>${key(true, css("--series-2"), allHome)}Bottom number</span>` + (hasGP && hasHome ? `<span>Filled = surgery, hollow = home</span>` : "") + `<span>- - - High${allHome ? " (home: 135/85)" : ""}</span>`;
+    $("#bp-bands").textContent = "The green bands are the healthy ranges: top number 90 to 120, bottom number 60 to 80. Tap or point at the chart to see each reading.";
+    // "You now" on the ladder
+    document.querySelectorAll("#bp-ladder .you-tag").forEach(n => n.remove());
+    const zl = bpZone(last.sys, last.dia, last.where), row = $(`#bp-ladder [data-z="${zl}"] .top`);
+    if (row) row.querySelector(".pill").insertAdjacentHTML("afterend", `<span class="you-tag">You now</span>`);
+    // Home readings on the zone chart
+    const homeR = shown.filter(r => r.where !== "gp");
+    zoneChart($("#chart-zone"), homeR);
+    if (homeR.length) {
+      const f = homeR[0], l = homeR[homeR.length - 1], zf = bpZone(f.sys, f.dia), zz = bpZone(l.sys, l.dia);
+      $("#zone-text").textContent = homeR.length === 1 ? `Your reading on ${fmtShort2(l.date)} is ${ZONE_NAME[zz]}.` :
+        `Your first reading, on ${fmtShort2(f.date)}, was ${ZONE_NAME[zf]}. Your latest, on ${fmtShort2(l.date)}, is ${ZONE_NAME[zz]}.` + (ZONE_RANK[zf] - ZONE_RANK[zz] >= 2 ? " That is a big step down. The aim now is to keep it in the yellow or green." : ZONE_RANK[zz] > ZONE_RANK[zf] ? " It has gone up, so keep a close eye on it." : "");
+    } else $("#zone-text").textContent = "Add home readings to see where they fall.";
+    // Risk bars
+    const RISK = [[120, 1], [140, 2], [160, 4], [180, 8]];
+    const near = v => RISK.reduce((a, r) => (Math.abs(r[0] - v) < Math.abs(a[0] - v) ? r : a))[0];
+    const nowR = near(last.sys), peakR = near(peak.sys);
+    $("#risk").innerHTML = RISK.map(([v, x]) => `<div class="row"><span class="lab">${v}</span><div class="track"><span class="bar" style="width:${x / 8 * 54}%"></span><span class="val">${x}×</span>${v === nowR ? `<span class="you-tag">You now</span>` : ""}${v === peakR && peakR !== nowR ? `<span class="you-tag">${fmtShort2(peak.date)}</span>` : ""}</div></div>`).join("");
     const o = older[older.length - 1];
     $("#bp-older").textContent = zoom ? `The charts show the last 30 days. ${older.length > 1 ? "Most recent earlier reading" : "Earlier reading"}: ${o.sys}/${o.dia} at the ${WHERE[o.where] === "home" ? "home" : WHERE[o.where] || o.where}, ${fmtD(parseD(o.date))}.` : "";
     $("#bp-older").hidden = !zoom;
+  }
+
+  /* ---------- heart rate ---------- */
+  function renderHR() {
+    const withP = allBP().filter(r => r.pulse), lp = withP[withP.length - 1];
+    rangeBar($("#chart-hr"), { min: 40, max: 120, value: lp ? +lp.pulse : null, label: "Resting pulse: normal is 60 to 100", zones: [
+      { from: 40, to: 60, label: "Slow", fill: css("--line") },
+      { from: 60, to: 100, label: "Normal", fill: css("--band"), ink: css("--band-ink"), bold: true },
+      { from: 100, to: 120, label: "Fast", fill: "rgb(251 179 21 / .3)" }],
+      ticks: [{ v: 60, label: "60" }, { v: 100, label: "100" }] });
+    rangeBar($("#chart-hrx"), { min: 60, max: 160, value: null, label: "Exercise pulse for age 67: moderate 77 to 107, vigorous 107 to 130", zones: [
+      { from: 77, to: 107, label: "Moderate", fill: css("--band"), ink: css("--band-ink"), bold: true },
+      { from: 107, to: 130, label: "Vigorous", fill: css("--band-2"), ink: css("--band-ink"), bold: true }],
+      ticks: [{ v: 77, label: "77" }, { v: 107, label: "107" }, { v: 130, label: "130" }, { v: 153, label: "Max 153" }] });
+    if (lp) {
+      const p = +lp.pulse, k = p > 100 ? ["warn", "Fast"] : p < 50 ? ["warn", "Slow"] : ["good", p < 60 ? "Fine" : "Normal"];
+      $("#hr-pill").innerHTML = pill(k[0], k[1]);
+      $("#hr-label").textContent = `${fmtD(parseD(lp.date))} · beats a minute`;
+      $("#hr-text").innerHTML = `Your latest resting pulse is <b>${p}</b>. Normal at rest is 60 to 100.`;
+    } else {
+      $("#hr-pill").innerHTML = "";
+      $("#hr-text").innerHTML = "No pulse readings yet. Normal at rest is 60 to 100. Next time, write down the pulse number from the monitor and <a href=\"#log\">add it with your reading</a>.";
+    }
   }
 
   /* ---------- log ---------- */
@@ -919,7 +1214,7 @@ footer p + p { margin-top: 8px; }
     b.replaceWith(f);
   });
 
-  function renderAll() { renderSummary(); renderBP(); renderLog(); renderWeight(); renderTests(); renderGood(); }
+  function renderAll() { renderSummary(); renderBP(); renderHR(); renderLog(); renderWeight(); renderTests(); renderGood(); }
   document.querySelectorAll(".tips li").forEach(li => li.insertAdjacentHTML("afterbegin", ICONS.good));
   renderAll(); renderVideos();
 
@@ -943,7 +1238,7 @@ footer p + p { margin-top: 8px; }
   }); }, { passive: true });
   setActive.last = "summary"; setActive("summary");
 
-  let rt, lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { renderBP(); renderWeight(); renderTests(); }, 200); });
+  let rt, lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { renderBP(); renderHR(); renderWeight(); renderTests(); }, 200); });
 })();
 </script>
 </body>
