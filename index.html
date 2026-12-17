@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Dad's health</title>
-<meta name="theme-color" content="#f4f5f7">
+<meta name="theme-color" content="#d6e4f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -13,7 +13,9 @@
 /* ---------- Three style directions (Tom picks one; the rest get deleted) ---------- */
 :root, [data-style="clear"] {
   color-scheme: light;
-  --bg: #f4f5f7; --card: #ffffff; --raised: #ffffff;
+  --bg: #e9edf2; --bg-top: #d6e4f5; --card: #ffffff; --raised: #ffffff;
+  --shadow: 0 1px 2px rgb(16 24 40 / .06), 0 4px 16px rgb(16 24 40 / .08);
+  --shadow-hover: 0 2px 4px rgb(16 24 40 / .08), 0 8px 24px rgb(16 24 40 / .12);
   --ink: #191919; --ink-2: #5c5c5c; --line: rgb(0 0 0 / .1);
   --accent: #1b64be; --accent-ink: #ffffff; --accent-soft: #e8f1fc;
   --series-1: #257de0; --band: rgb(10 172 35 / .12); --band-ink: #006c10;
@@ -24,7 +26,9 @@
 }
 [data-style="warm"] {
   color-scheme: light;
-  --bg: #f3eee4; --card: #fffdf8; --raised: #fffdf8;
+  --bg: #ece5d6; --bg-top: #dbe6db; --card: #fffdf8; --raised: #fffdf8;
+  --shadow: 0 1px 2px rgb(60 45 20 / .07), 0 4px 16px rgb(60 45 20 / .09);
+  --shadow-hover: 0 2px 4px rgb(60 45 20 / .09), 0 8px 24px rgb(60 45 20 / .13);
   --ink: #2a2723; --ink-2: #6a645a; --line: rgb(60 45 20 / .14);
   --accent: #2f6b4f; --accent-ink: #ffffff; --accent-soft: #e6efe9;
   --band: rgb(10 172 35 / .13);
@@ -33,7 +37,9 @@
 }
 [data-style="night"] {
   color-scheme: dark;
-  --bg: #121212; --card: #1c1c1c; --raised: #262626;
+  --bg: #121212; --bg-top: #142131; --card: #1e1e1e; --raised: #262626;
+  --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 6px 20px rgb(0 0 0 / .4);
+  --shadow-hover: 0 2px 4px rgb(0 0 0 / .55), 0 10px 28px rgb(0 0 0 / .5);
   --ink: #efefef; --ink-2: #a3a3a3; --line: rgb(255 255 255 / .12);
   --accent: #338ced; --accent-ink: #0b0b0b; --accent-soft: rgb(51 140 237 / .16);
   --series-1: #338ced; --band: rgb(10 172 35 / .3); --band-ink: #5fd473;
@@ -45,13 +51,15 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 80px; }
 body {
-  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  margin: 0; min-height: 100dvh; color: var(--ink);
+  background: var(--bg) linear-gradient(180deg, var(--bg-top) 0, var(--bg) 640px) no-repeat;
   font: 400 18px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
 }
 h1, h2, h3 { font-family: var(--head-font); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
-h1 { font-size: 32px; }
-h2 { font-size: 28px; }
-h3 { font-size: 20px; }
+h1 { font-size: 36px; }
+h2 { font-size: 30px; }
+h3 { font-size: 22px; }
+@media (min-width: 900px) { h1 { font-size: 44px; } h2 { font-size: 36px; } }
 p { margin: 0; }
 a { color: var(--accent); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
@@ -71,11 +79,12 @@ header.top { padding: 32px 0 24px; }
 header.top .kicker { font-size: 16px; color: var(--ink-2); margin-bottom: 8px; }
 
 /* Sticky section menu: one line that scrolls sideways on a phone */
-nav.jump { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 8px 0; }
+nav.jump { position: sticky; top: 0; z-index: 20; background: transparent; border-bottom: 1px solid transparent; transition: background-color .2s ease-out, border-color .2s ease-out; margin: 0 -16px; padding: 8px 0; }
 nav.jump .strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 16px;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 32px), transparent);
           mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 32px), transparent); }
 nav.jump .strip::-webkit-scrollbar { display: none; }
+nav.jump.stuck { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: var(--line); }
 nav.jump a { flex: none; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line);
   border-radius: 999px; padding: 8px 16px; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center;
   transition: background-color .15s ease-out, color .15s ease-out; }
@@ -85,13 +94,13 @@ nav.jump a[aria-current="true"] { background: var(--ink); color: var(--bg); bord
 /* Sections: same header pattern everywhere */
 section.sec { margin-top: 48px; }
 section.sec:first-of-type { margin-top: 32px; }
-.sec-head { margin-bottom: 24px; max-width: 720px; }
+.sec-head { margin-bottom: 24px; max-width: 720px; border-left: 4px solid var(--accent); padding-left: 16px; }
 .sec-head p { margin-top: 8px; color: var(--ink-2); }
-.sub-head { font-size: 18px; margin: 32px 0 16px; color: var(--ink-2); font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 700; }
+.sub-head { font-size: 24px; margin: 32px 0 16px; color: var(--ink); font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 700; }
 .sub-head:first-child { margin-top: 0; }
 
 /* Cards: same head pattern everywhere */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 16px; box-shadow: var(--shadow); }
 @media (min-width: 560px) { .card { padding: 24px; } }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .card-head .pill { margin-top: 2px; }
@@ -106,9 +115,10 @@ section.sec:first-of-type { margin-top: 32px; }
 .tiles { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
 @media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
 a.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 12px; text-decoration: none; color: inherit;
-  display: flex; flex-direction: column; gap: 4px; min-height: 100%; transition: border-color .15s ease-out; }
+  display: flex; flex-direction: column; gap: 4px; min-height: 100%; box-shadow: var(--shadow);
+  transition: border-color .15s ease-out, box-shadow .2s ease-out, transform .2s ease-out; }
 @media (min-width: 560px) { a.tile { padding: 16px; } }
-a.tile:hover { border-color: var(--accent); }
+a.tile:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
 .tile .lab { font-size: 16px; font-weight: 700; }
 .tile .v { font-family: var(--head-font); font-size: 28px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .tile .s { font-size: 16px; color: var(--ink-2); }
@@ -133,7 +143,7 @@ a.tile:hover { border-color: var(--accent); }
 .facts > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .facts > div:first-child { border-top: 0; padding-top: 0; }
 .facts > div:last-child { padding-bottom: 0; }
-.facts dt { color: var(--ink-2); }
+.facts dt { color: var(--ink-2); flex: none; }
 .facts dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .facts.scale dt { color: var(--ink); flex: none; }
 .facts.scale dd { font-weight: 400; }
@@ -247,11 +257,14 @@ footer p + p { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
-  .marker, .tip, nav.jump a, .vthumb img, .vthumb .play { transition: none; }
+  .marker, .tip, nav.jump, nav.jump a, .vthumb img, .vthumb .play, a.tile { transition: none; }
+  a.tile:hover { transform: none; }
 }
 @media print {
-  nav.jump, .options, #log form, .btn-row, #move .grid { display: none !important; }
+  nav.jump, .options, #log form, .btn-row, #videos { display: none !important; }
   body { background: #fff; }
+  .card, a.tile { box-shadow: none !important; }
+  nav.jump { backdrop-filter: none; }
   .card { break-inside: avoid; }
 }
 </style>
@@ -281,7 +294,7 @@ footer p + p { margin-top: 8px; }
       <a href="#weight">Weight</a>
       <a href="#bloods">Blood tests</a>
       <a href="#help">What would help</a>
-      <a href="#move">Exercise videos</a>
+      <a href="#move">Exercise</a>
     </div>
   </nav>
 
@@ -456,8 +469,8 @@ footer p + p { margin-top: 8px; }
             <span class="why">Each kilo lost takes roughly 1 point off blood pressure. A first goal of 5kg (from 101 to 96) is realistic and makes a real difference. It also helps the triglycerides.</span></div></li>
           <li><span class="num">5</span><div><b>Keep alcohol well under 14 units a week</b>
             <span class="why">You were at 14 units in July 2025, which is the upper limit (about 6 pints of normal-strength beer or 6 medium glasses of wine). Cutting back lowers blood pressure, triglycerides and the gamma GT liver reading that has been creeping up. Have several drink-free days each week.</span></div></li>
-          <li><span class="num">6</span><div><b>Move a bit more each day</b>
-            <span class="why">150 minutes a week of brisk activity, such as a 30-minute walk 5 days a week, plus something for strength twice a week (gardening, carrying shopping, standing up from a chair 10 times). Regular activity lowers blood pressure within weeks. <a href="#move">Try the exercise videos</a>.</span></div></li>
+          <li><span class="num">6</span><div><b>Get a little sweaty, 4 to 5 times a week</b>
+            <span class="why">30 minutes each time of brisk uphill walking, cycling, jogging or swimming, hard enough to get warm and breathe hard. This brings blood pressure and resting heart rate down within weeks. Add something for strength twice a week. <a href="#move">See what to aim for</a>.</span></div></li>
           <li><span class="num">7</span><div><b>Eat for your heart</b>
             <span class="why">Five portions of fruit and veg a day, oily fish (salmon, mackerel, sardines) twice a week, wholemeal bread and porridge. Fewer biscuits, cakes and sugary drinks helps bring triglycerides down.</span></div></li>
         </ol>
@@ -469,28 +482,41 @@ footer p + p { margin-top: 8px; }
     </div>
   </section>
 
-  <!-- 7 Videos -->
+  <!-- 7 Exercise -->
   <section class="sec" id="move">
     <div class="sec-head reveal">
-      <h2>Exercise videos</h2>
-      <p>Gentle workouts from the British Heart Foundation that you can do in the living room. No kit needed.</p>
+      <h2>Exercise that lowers blood pressure</h2>
+      <p>To bring blood pressure and resting heart rate down, you need to get warm and a little sweaty. Aim for 30 minutes, 4 to 5 times a week.</p>
     </div>
-    <div class="card reveal">
-      <div class="card-head"><h3>How much to aim for</h3></div>
-      <dl class="facts">
-        <div><dt>Each week</dt><dd>150 minutes of moderate activity</dd></div>
-        <div><dt>To start</dt><dd>5 to 10 minutes a day, then build up</dd></div>
-        <div><dt>Strength</dt><dd>2 days a week</dd></div>
-        <div><dt>Moderate means</dt><dd>Warmer, breathing faster, can still talk</dd></div>
-      </dl>
-      <p class="note small mt-24">Stop and rest if you get chest pain, feel dizzy or very short of breath. If your readings are 180/120 or higher, talk to your GP before starting anything new.</p>
+    <div class="grid g2 stretch">
+      <div class="card reveal">
+        <div class="card-head"><h3>What to aim for</h3></div>
+        <dl class="facts">
+          <div><dt>How often</dt><dd>4 to 5 times a week</dd></div>
+          <div><dt>How long</dt><dd>30 minutes each time</dd></div>
+          <div><dt>How hard</dt><dd>A bit sweaty, puffed, but can still talk</dd></div>
+          <div><dt>Strength</dt><dd>2 days a week: weights, bands or heavy gardening</dd></div>
+        </dl>
+      </div>
+      <div class="card reveal">
+        <div class="card-head"><h3>What counts</h3></div>
+        <ul class="good-list tips">
+          <li><span><b>A brisk walk with hills</b>, fast enough that you couldn't sing</span></li>
+          <li><span><b>A bike ride</b>, outside or on an exercise bike</span></li>
+          <li><span><b>A slow jog.</b> The free NHS Couch to 5K app takes you from walking to running in 9 weeks. <a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/" target="_blank" rel="noopener">Find out more</a></span></li>
+          <li><span><b>A swim</b>, steady lengths without long stops</span></li>
+        </ul>
+        <p class="small muted mt-16">Done regularly, this can take around 5 to 8 points off the top number within a few weeks.</p>
+      </div>
     </div>
-    <div class="grid g2 stretch mt-16" id="videos"></div>
+    <p class="note small mt-16 reveal">New to it? Build up to 30 minutes over 2 to 3 weeks. Stop and rest if you get chest pain, feel dizzy or very short of breath. If your readings are 180/120 or higher, see your GP before you start harder exercise.</p>
+    <h3 class="sub-head">Videos to get you going</h3>
+    <div class="grid g2 stretch" id="videos"></div>
   </section>
 
   <footer>
     <p>This page puts your GP results into plain English. It does not replace your GP. Don't start, stop or change any medicine without talking to them.</p>
-    <p>Normal ranges are the lab's ranges printed on your results. Healthy targets: NHS. Typical figures for your age: Health Survey for England (BMI, blood pressure) and the National Kidney Foundation (kidney function). Videos: British Heart Foundation.</p>
+    <p>Normal ranges are the lab's ranges printed on your results. Healthy targets: NHS. Typical figures for your age: Health Survey for England (BMI, blood pressure) and the National Kidney Foundation (kidney function). Exercise advice and videos: NHS and British Heart Foundation.</p>
     <p>Updated 17 December 2026.</p>
   </footer>
 </div>
@@ -512,7 +538,7 @@ footer p + p { margin-top: 8px; }
   function setStyle(s) {
     document.documentElement.dataset.style = s;
     optBar.querySelectorAll("[data-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pick === s));
-    const bg = { clear: "#f4f5f7", warm: "#f3eee4", night: "#121212" }[s];
+    const bg = { clear: "#d6e4f5", warm: "#dbe6db", night: "#142131" }[s];
     $('meta[name="theme-color"]').setAttribute("content", bg);
   }
 
@@ -836,12 +862,12 @@ footer p + p { margin-top: 8px; }
     $("#good-list").innerHTML = items.map(t => `<li>${ICONS.good}<span>${t}</span></li>`).join("");
   }
 
-  /* ---------- videos (British Heart Foundation, YouTube) ---------- */
+  /* ---------- videos (NHS and British Heart Foundation, YouTube) ---------- */
   const VIDEOS = [
-    { id: "P18Id5CLzBE", title: "3 best exercises for a healthy heart", dur: "0:53", text: "Under a minute. The kinds of activity that do the most for your heart." },
-    { id: "LyR0l_GEgZI", title: "Gentle 10-minute home workout", dur: "8:21", text: "Low-impact moves to get your heart going. A good one to do most days." },
-    { id: "bAsTJg24gck", title: "Chair exercises: 10-minute workout", dur: "13:39", text: "All done sitting down, led by a heart rehab expert. An easy place to start." },
-    { id: "kgS6I22U7co", title: "10 exercises to improve your balance", dur: "6:41", text: "Simple moves to keep you steady on your feet as you get older." }
+    { id: "XXYtfpqFo24", by: "NHS", title: "Couch to 5K", dur: "0:30", text: "A quick look at the free NHS app that gets beginners from walking to running 5km in 9 weeks." },
+    { id: "P18Id5CLzBE", by: "British Heart Foundation", title: "3 best exercises for a healthy heart", dur: "0:53", text: "Under a minute. The kinds of activity that do the most for your heart." },
+    { id: "O5YX5xg8Seg", by: "British Heart Foundation", title: "10-minute living room workout", dur: "11:05", text: "For a wet day. Standing moves to work up a sweat. Do it 3 times through for your 30 minutes." },
+    { id: "jbzFZoRFa1s", by: "British Heart Foundation", title: "High blood pressure: how to lower it", dur: "53:15", text: "Heart experts answer questions on bringing blood pressure down. One to watch with a cuppa." }
   ];
   const PLAY = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
   function renderVideos() {
@@ -850,7 +876,7 @@ footer p + p { margin-top: 8px; }
         <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
         <span class="play">${PLAY}</span><span class="dur">${v.dur}</span>
       </button>
-      <div class="vbody"><h3>${esc(v.title)}</h3><p class="card-sub">${esc(v.text)}</p><p class="by">British Heart Foundation</p></div>
+      <div class="vbody"><h3>${esc(v.title)}</h3><p class="card-sub">${esc(v.text)}</p><p class="by">${esc(v.by)}</p></div>
     </article>`).join("");
   }
   $("#videos").addEventListener("click", e => {
@@ -872,13 +898,14 @@ footer p + p { margin-top: 8px; }
 
   /* highlight the section you're in */
   const links = [...document.querySelectorAll("nav.jump a")];
-  const strip = $("nav.jump .strip");
+  const strip = $("nav.jump .strip"), navEl = $("nav.jump");
   function setActive(id) {
     links.forEach(a => { const on = a.getAttribute("href") === "#" + id; a.setAttribute("aria-current", on); if (on && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - 16, behavior: reduce ? "auto" : "smooth" }); });
   }
   let ticking = false;
   addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => {
     ticking = false; let cur = "summary";
+    navEl.classList.toggle("stuck", navEl.getBoundingClientRect().top <= 0 && scrollY > 0);
     document.querySelectorAll("section.sec").forEach(s => { if (s.getBoundingClientRect().top < 120) cur = s.id; });
     if ((innerHeight + scrollY) >= document.body.scrollHeight - 4) cur = "move";
     if (cur !== setActive.last) { setActive.last = cur; setActive(cur); }
