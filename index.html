@@ -36,14 +36,14 @@
   --bg: #121212; --card: #1c1c1c; --raised: #262626;
   --ink: #efefef; --ink-2: #a3a3a3; --line: rgb(255 255 255 / .12);
   --accent: #338ced; --accent-ink: #0b0b0b; --accent-soft: rgb(51 140 237 / .16);
-  --series-1: #338ced; --band: rgb(10 172 35 / .18); --band-ink: #5fd473;
+  --series-1: #338ced; --band: rgb(10 172 35 / .3); --band-ink: #5fd473;
   --good-ink: #5fd473; --warn-ink: #fbc54a; --serious-ink: #f5a27a; --critical-ink: #f07a7b;
   --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
   --radius: 16px;
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 16px; }
 body {
   margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
   font: 400 18px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
@@ -54,7 +54,7 @@ h2 { font-size: 24px; }
 h3 { font-size: 18px; }
 p { margin: 0; }
 a { color: var(--accent); }
-.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
 .muted { color: var(--ink-2); }
 .small { font-size: 16px; }
 .stack > * + * { margin-top: 16px; }
@@ -63,17 +63,15 @@ a { color: var(--accent); }
 /* Options bar (only shown with #options in the link) */
 .options { display: none; position: sticky; top: 0; z-index: 30; background: #191919; color: #fff; padding: 12px 16px; }
 .options.on { display: block; }
-.options .row { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.options .row { max-width: 1040px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .options button { font: inherit; font-size: 16px; border: 1px solid rgb(255 255 255 / .3); background: transparent; color: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .options button[aria-pressed="true"] { background: #fff; color: #191919; }
 
 /* Header + nav */
 header.top { padding: 32px 0 16px; }
 header.top .kicker { font-size: 16px; color: var(--ink-2); margin-bottom: 8px; }
-nav.jump { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 8px 0; margin: 0 -16px; }
-.options.on ~ .wrap nav.jump { top: 56px; }
-nav.jump .strip { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none;
-  mask: linear-gradient(90deg, transparent, #000 16px calc(100% - 32px), transparent); }
+nav.jump { padding: 8px 0; }
+nav.jump .strip { display: flex; gap: 8px; flex-wrap: wrap; }
 nav.jump .strip::-webkit-scrollbar { display: none; }
 nav.jump a { flex: none; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line);
   border-radius: 999px; padding: 8px 16px; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
@@ -115,14 +113,14 @@ section { margin-top: 32px; }
 .chart { position: relative; margin-top: 16px; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .chart .title { font-weight: 700; font-size: 16px; }
-.chart .legend { display: flex; gap: 16px; font-size: 16px; color: var(--ink-2); margin-top: 4px; flex-wrap: wrap; }
+.legend { display: flex; gap: 16px; font-size: 16px; color: var(--ink-2); margin-top: 4px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; background: var(--series-1); }
 .legend i.circle { border-radius: 50%; background: transparent; border: 2px solid var(--series-1); }
 .tip { position: absolute; pointer-events: none; background: var(--raised); color: var(--ink); border: 1px solid var(--line);
   border-radius: 8px; padding: 8px 12px; font-size: 16px; line-height: 1.35; white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / .12);
   opacity: 0; transform: scale(.95); transform-origin: bottom center; transition: opacity .12s ease-out, transform .12s ease-out; z-index: 5; }
 .tip.on { opacity: 1; transform: scale(1); transition-duration: .2s; }
-.axis text { fill: var(--ink-2); font-size: 14px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.axis text { fill: var(--ink-2); font-size: 15px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
 .axis line, .grid line { stroke: var(--line); }
 
 /* Range bar */
@@ -137,6 +135,8 @@ section { margin-top: 32px; }
 .test .val small { font-family: "Atkinson Hyperlegible", sans-serif; font-size: 14px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
 .history { display: flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 16px; margin-top: 4px; flex-wrap: wrap; }
 .history b { color: var(--ink); }
+.history span { white-space: nowrap; }
+.test .chart { margin-top: 8px; }
 details.more { margin-top: 8px; }
 details.more summary { cursor: pointer; color: var(--accent); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 
@@ -155,6 +155,7 @@ ol.recs .why { display: block; margin-top: 4px; font-size: 16px; color: var(--in
 form.log { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
 form.log label { display: grid; gap: 8px; font-weight: 700; font-size: 16px; }
 form.log .full { grid-column: 1 / -1; }
+form.log .btn { width: 100%; }
 form.log input, form.log select { font: inherit; font-size: 20px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 52px; width: 100%; }
 form.log input:focus, form.log select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 24px; min-height: 52px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
@@ -164,11 +165,18 @@ form.log input:focus, form.log select:focus { outline: 2px solid var(--accent); 
 .feedback.on { display: block; }
 table.readings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 table.readings td { padding: 12px 0; border-top: 1px solid var(--line); vertical-align: middle; }
-table.readings td:last-child { text-align: right; }
+table.readings td:last-child:not(:first-child) { text-align: right; }
 table.readings .sub { display: block; font-size: 14px; color: var(--ink-2); }
-.x { font: inherit; font-size: 14px; background: none; border: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 8px; }
+.x { font: inherit; font-size: 16px; background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 8px; }
 
-footer { margin-top: 48px; font-size: 16px; color: var(--ink-2); }
+@media (min-width: 900px) {
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .two > .card + .card, #groups > .card { margin-top: 0 !important; }
+  #groups { columns: 2; column-gap: 16px; }
+  #groups > .card { break-inside: avoid; margin-bottom: 16px; display: inline-block; width: 100%; }
+  .section-head { max-width: 720px; }
+}
+footer { margin-top: 48px; max-width: 720px; font-size: 16px; color: var(--ink-2); }
 footer p + p { margin-top: 8px; }
 
 /* Quiet entrance, first view only */
@@ -227,6 +235,7 @@ footer p + p { margin-top: 8px; }
       <h2>Blood pressure</h2>
       <p class="muted">Two numbers: the top one is the pressure when your heart beats, the bottom one is when it rests between beats.</p>
     </div>
+    <div class="two">
     <div class="card reveal">
       <div class="row1" style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
         <div>
@@ -251,6 +260,7 @@ footer p + p { margin-top: 8px; }
       <p style="margin-top:8px">Sit quietly for 5 minutes and measure again. If it is still that high, ring your GP today, or 111 if they are closed.</p>
       <p style="margin-top:8px"><b>Ring 999</b> if you also have chest pain, are short of breath, have weakness on one side, trouble speaking, blurred vision or a sudden bad headache.</p>
     </div>
+    </div>
   </section>
 
   <!-- Log -->
@@ -270,10 +280,10 @@ footer p + p { margin-top: 8px; }
         <label>Bottom number
           <input type="number" name="dia" inputmode="numeric" min="40" max="160" placeholder="e.g. 86" required>
         </label>
-        <label>Pulse <span class="muted" style="font-weight:400">(optional)</span>
+        <label><span>Pulse <span class="muted" style="font-weight:400">(optional)</span></span>
           <input type="number" name="pulse" inputmode="numeric" min="30" max="200" placeholder="e.g. 68">
         </label>
-        <label>Weight, kg <span class="muted" style="font-weight:400">(optional)</span>
+        <label><span>Weight, kg <span class="muted" style="font-weight:400">(optional)</span></span>
           <input type="number" name="kg" inputmode="decimal" step="0.1" min="40" max="250" placeholder="e.g. 99.5">
         </label>
         <label class="full">Where
@@ -288,7 +298,7 @@ footer p + p { margin-top: 8px; }
       <div class="note feedback small" id="log-feedback" role="status" style="margin-top:16px"></div>
 
       <div id="avg" style="margin-top:24px"></div>
-      <table class="readings" id="readings"></table>
+      <table class="readings" id="readings" style="margin-top:16px"></table>
       <div class="btn-row" style="margin-top:16px">
         <button class="btn ghost" type="button" id="share">Send my readings (WhatsApp)</button>
       </div>
@@ -330,6 +340,7 @@ footer p + p { margin-top: 8px; }
       <h2>What would help</h2>
       <p class="muted">In order of what will make the biggest difference. Based on NHS advice.</p>
     </div>
+    <div class="two">
     <div class="card reveal">
       <ol class="recs">
         <li><div><b>Check your blood pressure at home for a week</b>
@@ -352,6 +363,7 @@ footer p + p { margin-top: 8px; }
     <div class="card reveal" style="margin-top:16px">
       <h3>What's going well</h3>
       <ul class="good-list" style="margin-top:16px" id="good-list"></ul>
+    </div>
     </div>
   </section>
 
@@ -435,7 +447,7 @@ footer p + p { margin-top: 8px; }
   /* ---------- trend chart (one y-axis; normal band; dashed limit lines) ---------- */
   function trendChart(wrap, o) {
     wrap.innerHTML = (o.title ? `<div class="title">${o.title}</div>` : "");
-    const W = chartW(wrap), Hh = o.height || 200, m = { l: 40, r: 64, t: 24, b: 28 };
+    const W = chartW(wrap), Hh = o.height || 200, m = { l: 40, r: 72, t: 28, b: 28 };
     const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": o.label || o.title || "chart" });
     wrap.appendChild(svg);
     const pts = o.points;
@@ -456,14 +468,14 @@ footer p + p { margin-top: 8px; }
     if (o.band) {
       const yTop = Y(Math.min(o.band[1], o.yMax)), yBot = Y(Math.max(o.band[0], o.yMin));
       el("rect", { x: m.l, y: yTop, width: plotR - m.l, height: Math.max(0, yBot - yTop), fill: css("--band") }, svg);
-      const bl = el("text", { x: plotR + 8, y: (yTop + yBot) / 2 + 4, fill: css("--band-ink"), "font-size": 14, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
+      const bl = el("text", { x: plotR + 8, y: Math.max(m.t + 6, Math.min(Hh - m.b - 4, (yTop + yBot) / 2 + 5)), fill: css("--band-ink"), "font-size": 15, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
       bl.textContent = o.bandLabel || "Normal";
     }
     // limit lines
     (o.lines || []).forEach(L => {
       if (L.v < o.yMin || L.v > o.yMax) return;
       el("line", { x1: m.l, x2: plotR, y1: Y(L.v), y2: Y(L.v), stroke: css("--ink-2"), "stroke-width": 1.5, "stroke-dasharray": "4 4" }, svg);
-      const lt = el("text", { x: plotR + 8, y: Y(L.v) + 4, fill: css("--ink-2"), "font-size": 14, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
+      const lt = el("text", { x: plotR + 8, y: Y(L.v) + 4, fill: css("--ink-2"), "font-size": 15, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
       lt.textContent = L.label;
     });
     // x ticks
@@ -486,7 +498,7 @@ footer p + p { margin-top: 8px; }
     });
     // direct label on latest point only
     const last = pts[pts.length - 1];
-    const lv = el("text", { x: X(last.t), y: Y(Math.min(o.yMax, last.v)) - 12, "text-anchor": "middle", fill: css("--ink"), "font-size": 15, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
+    const lv = el("text", { x: X(last.t), y: Y(Math.min(o.yMax, last.v)) - 14, "text-anchor": pts.length > 1 ? "end" : "middle", dx: pts.length > 1 ? 4 : 0, fill: css("--ink"), "font-size": 16, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif", stroke: css("--card"), "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" }, svg);
     lv.textContent = num(last.v);
 
     // crosshair + tooltip
@@ -516,11 +528,11 @@ footer p + p { margin-top: 8px; }
     el("rect", { x: m.l, y, width: W - m.l - m.r, height: h, rx: 6, fill: css("--line") }, svg);
     (o.zones || []).forEach(z => {
       el("rect", { x: X(z.from) + 1, y, width: Math.max(0, X(z.to) - X(z.from) - 2), height: h, rx: 4, fill: z.fill }, svg);
-      if (z.label) { const t = el("text", { x: (X(z.from) + X(z.to)) / 2, y: y + h + 18, "text-anchor": "middle", fill: z.ink || css("--ink-2"), "font-size": 14, "font-family": f, "font-weight": z.bold ? 700 : 400 }, svg); t.textContent = z.label; }
+      if (z.label) { const t = el("text", { x: (X(z.from) + X(z.to)) / 2, y: y + h + 18, "text-anchor": "middle", fill: z.ink || css("--ink-2"), "font-size": 15, "font-family": f, "font-weight": z.bold ? 700 : 400 }, svg); t.textContent = z.label; }
     });
     (o.ticks || []).forEach(k => {
-      el("line", { x1: X(k.v), x2: X(k.v), y1: y - 6, y2: y + h + 2, stroke: css("--ink-2"), "stroke-width": 1.5 }, svg);
-      const t = el("text", { x: X(k.v), y: y - 10, "text-anchor": k.anchor || "middle", fill: css("--ink-2"), "font-size": 14, "font-family": f }, svg); t.textContent = k.label;
+      if (!k.noLine) el("line", { x1: X(k.v), x2: X(k.v), y1: y - 6, y2: y, stroke: css("--ink-2"), "stroke-width": 1.5 }, svg);
+      const t = el("text", { x: X(k.v), y: y - 10, "text-anchor": k.anchor || "middle", fill: css("--ink-2"), "font-size": 15, "font-family": f }, svg); t.textContent = k.label;
     });
     const g = el("g", { class: "marker", transform: `translate(${reduce ? X(o.value) : X(o.min)},0)` }, svg);
     el("circle", { cx: 0, cy: y + h / 2, r: 9, fill: css("--series-1"), stroke: css("--card"), "stroke-width": 3 }, g);
@@ -552,10 +564,10 @@ footer p + p { margin-top: 8px; }
     $("#bp-latest-text").textContent = st.text + (fixedOnly ? " This is the only reading on your results so far. Add home readings below to see how it is really doing." : "");
     const mk = k => bp.map(r => ({ t: +parseD(r.date), v: r[k], shape: r.where === "gp" ? "square" : "hollow", tip: `${r.sys}/${r.dia} mmHg`, sub: WHERE[r.where] || r.where }));
     const ts = bp.map(r => +parseD(r.date));
-    trendChart($("#chart-sys"), { title: "Top number", points: mk("sys"), yMin: 90, yMax: 190, yTicks: [100, 120, 140, 160, 180], band: [90, 120], bandLabel: "Healthy", lines: [{ v: 140, label: "High" }], unit: "mmHg", xTicks: ts, height: 190 });
-    trendChart($("#chart-dia"), { title: "Bottom number", points: mk("dia"), yMin: 50, yMax: 120, yTicks: [60, 80, 100, 120], band: [60, 80], bandLabel: "Healthy", lines: [{ v: 90, label: "High" }], unit: "mmHg", xTicks: ts, height: 170 });
+    trendChart($("#chart-sys"), { title: "Top number", points: mk("sys"), yMin: 80, yMax: 190, yTicks: [80, 100, 120, 140, 160, 180], band: [90, 120], bandLabel: "Healthy", lines: [{ v: 140, label: "High" }], unit: "mmHg", xTicks: ts, height: 190 });
+    trendChart($("#chart-dia"), { title: "Bottom number", points: mk("dia"), yMin: 40, yMax: 120, yTicks: [40, 60, 80, 100, 120], band: [60, 80], bandLabel: "Healthy", lines: [{ v: 90, label: "High" }], unit: "mmHg", xTicks: ts, height: 170 });
     const hasHome = bp.some(r => r.where !== "gp"), hasGP = bp.some(r => r.where === "gp");
-    $("#bp-legend").innerHTML = (hasGP ? `<span><i></i>At the surgery</span>` : "") + (hasHome ? `<span><i class="circle"></i>At home</span>` : "") + `<span>Dashed line: high (at the surgery)</span>`;
+    $("#bp-legend").innerHTML = (hasGP ? `<span><i></i>At the surgery</span>` : "") + (hasHome ? `<span><i class="circle"></i>At home</span>` : "") + `<span>- - - High (at the surgery)</span>`;
   }
 
   /* ---------- log ---------- */
@@ -615,10 +627,10 @@ footer p + p { margin-top: 8px; }
       label: `BMI ${bmi.toFixed(1)}`, min: 16, max: 40, value: bmi,
       zones: [
         { from: 18.5, to: 25, fill: band, label: "Healthy", ink: css("--band-ink"), bold: true },
-        { from: 25, to: 30, fill: "rgb(251 179 21 / .25)", label: "Overweight" },
-        { from: 30, to: 40, fill: "rgb(241 138 89 / .25)", label: "Obese" }
+        { from: 25, to: 30, fill: "rgb(251 179 21 / .4)", label: "Overweight" },
+        { from: 30, to: 40, fill: "rgb(241 138 89 / .4)", label: "Obese" }
       ],
-      ticks: [{ v: 28.9, label: "Average man 65–74", anchor: "end" }, { v: bmi, label: `You ${bmi.toFixed(1)}`, anchor: "start" }]
+      ticks: [{ v: 28.9, label: "Average man 65–74", anchor: "end" }, { v: bmi, label: `You ${bmi.toFixed(1)}`, anchor: "start", noLine: true }]
     });
     if (w.length > 1) trendChart($("#chart-weight"), { title: "Weight over time", points: w.map(x => ({ t: +parseD(x.date), v: x.kg, tip: `${num(x.kg)} kg` })), yMin: Math.min(lo - 2, ...w.map(x => x.kg)) , yMax: Math.max(...w.map(x => x.kg)) + 4, yTicks: niceTicks(Math.min(lo - 2, ...w.map(x => x.kg)), Math.max(...w.map(x => x.kg)) + 4), band: [lo, hi], bandLabel: "Healthy", unit: "kg" });
     else $("#chart-weight").innerHTML = `<p class="muted small" style="margin-top:8px">Add your weight with a blood pressure reading and a weight chart will appear here.</p>`;
@@ -657,8 +669,8 @@ footer p + p { margin-top: 8px; }
     const st = testStatus(t, latest);
     const row = document.createElement("div"); row.className = "test";
     const range = t.rangeText || (t.lo != null && t.hi != null ? `Normal: ${num(t.lo)} to ${num(t.hi)}` : "");
-    const hist = idx.length > 1 ? `<div class="history">${idx.map((i, k) => `<span>${fmtShort(new Date(dates[i]))}: ${k === idx.length - 1 ? `<b>${num(t.v[i])}</b>` : num(t.v[i])}</span>`).join('<span aria-hidden="true">→</span>')}</div>` : `<div class="history"><span>${fmtD(new Date(dates[li]))}</span></div>`;
-    row.innerHTML = `<div class="row1"><div><b>${t.name}</b>${t.what ? `<p class="muted small" style="margin-top:4px">${t.what}</p>` : ""}</div><div style="text-align:right;flex:none"><div class="val">${num(latest)}<small>${t.unit}</small></div>${pill(st.kind, st.label)}</div></div>${hist}${range ? `<p class="small muted" style="margin-top:4px">${range}</p>` : ""}${t.gpNote ? `<p class="small" style="margin-top:4px">${t.gpNote}</p>` : ""}`;
+    const hist = idx.length > 1 ? `<div class="history">${idx.map((i, k) => `<span>${fmtShort(new Date(dates[i]))}: ${k === idx.length - 1 ? `<b>${num(t.v[i])}</b>` : num(t.v[i])}</span>`).join(" ").replace(/<\/span> <span>/g, ' →</span> <span>')}</div>` : `<div class="history"><span>${fmtD(new Date(dates[li]))}</span></div>`;
+    row.innerHTML = `<div class="row1"><div><b>${t.name}</b><div class="val">${num(latest)}<small>${t.unit}</small></div></div><div style="flex:none">${pill(st.kind, st.label)}</div></div>${t.what ? `<p class="muted small" style="margin-top:4px">${t.what}</p>` : ""}${hist}${range ? `<p class="small muted" style="margin-top:4px">${range}</p>` : ""}${t.gpNote ? `<p class="small" style="margin-top:4px">${t.gpNote}</p>` : ""}`;
     // scale
     const vals = idx.map(i => t.v[i]);
     const lo0 = t.lo != null ? t.lo : 0;
