@@ -23,6 +23,9 @@
   --serious: #f18a59; --serious-ink: #9a3a0d; --critical: #dc3c3d; --critical-ink: #a32021;
   --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
   --radius: 16px;
+  /* blood pressure chart blocks (like the UK chart GP surgeries use) */
+  --z-low: #a9cff2; --z-ok: #a8dca0; --z-raised: #fdd77c; --z-high: #f8a65b; --z-vhigh: #e5574c;
+  --z-ink: #191919; --z-grid: rgb(255 255 255 / .75);
 }
 [data-style="warm"] {
   color-scheme: light;
@@ -44,6 +47,8 @@
   --accent: #338ced; --accent-ink: #0b0b0b; --accent-soft: rgb(51 140 237 / .16);
   --series-1: #338ced; --series-2: #e76624; --band: rgb(10 172 35 / .3); --band-2: rgb(10 172 35 / .62); --band-ink: #5fd473;
   --good-ink: #5fd473; --warn-ink: #fbc54a; --serious-ink: #f5a27a; --critical-ink: #f07a7b;
+  --z-low: #22598a; --z-ok: #2c6e33; --z-raised: #85690f; --z-high: #9a4d12; --z-vhigh: #a3302b;
+  --z-ink: #f4f4f4; --z-grid: rgb(255 255 255 / .16);
   --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
   --radius: 16px;
 }
@@ -110,12 +115,12 @@ section.sec:first-of-type { margin-top: 32px; }
 @media (min-width: 900px) {
   .grid.g2 { grid-template-columns: 1fr 1fr; }
   .grid.g2.stretch { align-items: stretch; }
-  #bp-grid { grid-template-areas: "latest ladder" "urgent ladder" "zone risk"; }
+  #bp-grid { grid-template-areas: "latest latest" "ladder risk" "ladder urgent"; }
   #bp-grid > [data-area="latest"] { grid-area: latest; }
   #bp-grid > [data-area="ladder"] { grid-area: ladder; }
   #bp-grid > [data-area="urgent"] { grid-area: urgent; }
-  #bp-grid > [data-area="zone"] { grid-area: zone; }
   #bp-grid > [data-area="risk"] { grid-area: risk; }
+  .bp-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
 }
 
 /* Summary tiles */
@@ -169,6 +174,17 @@ a.tile:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); tra
 .chart { position: relative; margin-top: 16px; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .chart .title { font-weight: 700; font-size: 16px; }
+.bp-hero { display: grid; gap: 24px; }
+.bp-hero .chart.bp-range { margin-top: 0; }
+.journey { font-weight: 700; border-left: 4px solid var(--ink); padding-left: 12px; }
+details#bp-time .legend { margin-top: 0; }
+.wquick { display: flex; gap: 8px; align-items: stretch; margin-top: 16px; flex-wrap: wrap; }
+.wquick label { font-weight: 700; font-size: 16px; flex-basis: 100%; }
+.wquick input { font: inherit; font-size: 20px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 52px; flex: 1 1 120px; min-width: 0; }
+.wquick input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wquick .btn { flex: none; }
+.wquick-fb { margin-top: 8px; font-size: 16px; }
+.wquick-fb button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0 4px; text-decoration: underline; cursor: pointer; min-height: 44px; }
 .legend { display: flex; gap: 16px; font-size: 16px; color: var(--ink-2); margin-top: 8px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; background: var(--series-1); }
 .legend i.circle { border-radius: 50%; background: transparent; border: 2px solid var(--series-1); }
@@ -350,16 +366,28 @@ footer p + p { margin-top: 8px; }
     </div>
     <div class="grid g2" id="bp-grid">
       <div class="card reveal" data-area="latest">
-        <div class="card-head">
-          <div><h3>Latest reading</h3><p class="card-sub" id="bp-latest-label"></p></div>
-          <span id="bp-latest-pill"></span>
+        <div class="bp-hero">
+          <div class="bp-hero-info">
+            <div class="card-head">
+              <div><h3>Latest reading</h3><p class="card-sub" id="bp-latest-label"></p></div>
+              <span id="bp-latest-pill"></span>
+            </div>
+            <div class="bignum"><span class="n" id="bp-latest">–</span><span class="u">mmHg</span></div>
+            <p class="mt-16" id="bp-latest-text"></p>
+            <p class="journey mt-16" id="zone-text"></p>
+            <p class="small muted mt-16">How to read the chart: find your top number up the side and your bottom number along the bottom. Where they meet is your colour.</p>
+          </div>
+          <div class="bp-hero-chart">
+            <div class="chart bp-range" id="chart-bp"></div>
+            <div class="legend" id="bp-legend"></div>
+          </div>
         </div>
-        <div class="bignum"><span class="n" id="bp-latest">–</span><span class="u">mmHg</span></div>
-        <p class="mt-16" id="bp-latest-text"></p>
-        <div class="legend" id="bp-legend" style="margin-top:24px"></div>
-        <div class="chart" id="chart-bp"></div>
-        <p class="small muted mt-8" id="bp-bands"></p>
-        <p class="small muted mt-8" id="bp-older" hidden></p>
+        <details class="more mt-24" id="bp-time">
+          <summary>Show your readings day by day</summary>
+          <div class="legend" id="bp-time-legend"></div>
+          <div class="chart" id="chart-bp-time"></div>
+          <p class="small muted mt-8" id="bp-older" hidden></p>
+        </details>
       </div>
 
       <div class="card reveal" data-area="ladder">
@@ -381,12 +409,6 @@ footer p + p { margin-top: 8px; }
           <p class="mt-8"><b>Ring 999</b> if you also have chest pain, are short of breath, have weakness on one side, trouble speaking, blurred vision or a sudden bad headache.</p>
         </div>
 
-      <div class="card reveal" data-area="zone">
-        <div class="card-head"><div><h3>Where your readings fall</h3><p class="card-sub">Each dot is one home reading: top number up the side, bottom number along the bottom.</p></div></div>
-        <div class="chart" id="chart-zone" style="margin-top:16px"></div>
-        <p class="mt-16" id="zone-text"></p>
-        <p class="small muted mt-8">Lines are for home readings. At the surgery, each line is 5 higher.</p>
-      </div>
       <div class="card reveal" data-area="risk">
         <div class="card-head"><div><h3>Why bringing it down matters</h3><p class="card-sub">Risk of dying from a heart attack or stroke, compared with a top number of 120.</p></div></div>
         <div class="risk" id="risk"></div>
@@ -502,6 +524,13 @@ footer p + p { margin-top: 8px; }
         <div class="bignum"><span class="n" id="w-kg">–</span><span class="u">kg</span></div>
         <div class="range mt-24" id="bmi-bar"></div>
         <div class="chart mt-24" id="chart-weight"></div>
+        <form class="wquick" id="w-form" novalidate>
+          <label for="w-in">Add your weight today</label>
+          <input id="w-in" type="number" inputmode="decimal" step="0.1" min="40" max="250" placeholder="kg, e.g. 99.5">
+          <button class="btn" type="submit">Save</button>
+        </form>
+        <div class="wquick-fb" id="w-fb" role="status"></div>
+        <p class="small muted mt-8">Weigh yourself once a week, at the same time of day, before breakfast.</p>
       </div>
       <div class="card reveal">
         <div class="card-head"><h3>How you compare</h3></div>
@@ -677,10 +706,16 @@ footer p + p { margin-top: 8px; }
     const mine = loadLocal();
     return [...base, ...extra, ...mine].filter(r => r.sys && r.dia).sort((a, b) => a.date.localeCompare(b.date) || (a.id || 0) - (b.id || 0));
   }
+  // Weights added on their own live in a separate store, so a blood pressure reading is never needed to log one.
+  const WKEY = "dh-weights";
+  const loadW = () => { try { return JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) { return []; } };
+  const saveW = a => localStorage.setItem(WKEY, JSON.stringify(a));
+  const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   function allWeights() {
-    const base = H.weight.map(w => ({ date: w.date, kg: w.kg }));
-    const extra = [...H.HOME_READINGS, ...loadLocal()].filter(r => r.kg).map(r => ({ date: r.date, kg: Number(r.kg) }));
-    return [...base, ...extra].sort((a, b) => a.date.localeCompare(b.date));
+    const base = H.weight.map(w => ({ date: w.date, kg: w.kg, where: "gp" }));
+    const extra = [...H.HOME_READINGS, ...loadLocal()].filter(r => r.kg).map(r => ({ date: r.date, kg: Number(r.kg), where: "home" }));
+    const own = loadW().map(r => ({ date: r.date, kg: Number(r.kg), where: "home", id: r.id }));
+    return [...base, ...extra, ...own].sort((a, b) => a.date.localeCompare(b.date) || (a.id || 0) - (b.id || 0));
   }
 
   /* ---------- tooltip ---------- */
@@ -689,11 +724,11 @@ footer p + p { margin-top: 8px; }
   /* ---------- trend chart (one y-axis; normal band; dashed limit lines) ---------- */
   function trendChart(wrap, o) {
     wrap.innerHTML = (o.title ? `<div class="title">${o.title}</div>` : "");
-    const W = chartW(wrap), Hh = o.height || 200, m = { l: 40, r: 72, t: 28, b: 28 };
+    const W = chartW(wrap), Hh = o.height || 200, m = { l: 40, r: o.mr || 72, t: 28, b: 28 };
     const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": o.label || o.title || "chart" });
     wrap.appendChild(svg);
     const pts = o.points;
-    let t0 = Math.min(...pts.map(p => p.t)), t1 = Math.max(...pts.map(p => p.t));
+    let t0 = Math.min(...pts.map(p => p.t), o.tMin ?? Infinity), t1 = Math.max(...pts.map(p => p.t), o.tMax ?? -Infinity);
     const padT = o.padT != null ? o.padT : Math.max((t1 - t0) * 0.08, 45 * 864e5);
     t0 -= padT; t1 += padT;
     const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
@@ -835,83 +870,109 @@ footer p + p { margin-top: 8px; }
     hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });
   }
 
-  /* ---------- where readings fall: top number against bottom number ---------- */
-  function zoneChart(wrap, rs) {
+  /* ---------- the blood pressure chart: top number up the side, bottom number along the bottom ---------- */
+  function bpRangeChart(wrap, rs) {
     wrap.innerHTML = "";
-    const W = chartW(wrap), Hh = Math.round(Math.max(320, Math.min(400, W * 0.9))), m = { l: 44, r: 16, t: 32, b: 56 }, F = "Atkinson Hyperlegible, sans-serif";
-    const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Blood pressure zones with home readings" });
+    const W = chartW(wrap), narrow = W < 480;
+    const Hh = Math.round(Math.max(420, Math.min(540, W * (narrow ? 1.3 : 0.9))));
+    const m = { l: 44, r: 12, t: 36, b: 52 }, F = "Atkinson Hyperlegible, sans-serif";
+    const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Blood pressure chart with your readings on the coloured ranges" });
     wrap.appendChild(svg);
-    const x0 = 40, x1 = 130, y0 = 80, y1 = 200;
+    const x0 = 40, x1 = 130, y0 = 70, y1 = Math.max(200, Math.ceil((Math.max(0, ...rs.map(r => r.sys)) + 16) / 10) * 10);
     const X = v => m.l + (Math.max(x0, Math.min(x1, v)) - x0) / (x1 - x0) * (W - m.l - m.r);
     const Y = v => m.t + (1 - (Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0)) * (Hh - m.t - m.b);
-    const surf = css("--card"), ink = css("--ink"), ink2 = css("--ink-2");
-    const k = document.documentElement.dataset.style === "night" ? 1.9 : 1, a = v => +(v * k).toFixed(2); // dark cards need stronger tints
-    // Zones nest from the outside in. Each sits on a plain card-coloured base so tints don't mix.
-    const Z = [
-      { d: 130, s: 200, fill: `rgb(220 60 61 / ${a(.2)})`, name: "Very high" },
-      { d: 120, s: 180, fill: `rgb(241 138 89 / ${a(.34)})`, name: "High, stage 2" },
-      { d: 95, s: 150, fill: `rgb(241 138 89 / ${a(.17)})`, name: "High, stage 1" },
-      { d: 85, s: 135, fill: `rgb(251 179 21 / ${a(.22)})`, name: "Above ideal" },
-      { d: 80, s: 120, fill: `rgb(128 128 128 / ${a(.12)})`, name: "Low" }
+    const surf = css("--card"), zink = css("--z-ink"), grid = css("--z-grid");
+    // Blocks nest from the bottom-left corner, as on the chart GP surgeries use. Each one sits over the bigger one behind it.
+    const B = [
+      { d: x1, s: y1, fill: "--z-vhigh", name: "Very high" },
+      { d: 120, s: 180, fill: "--z-high", name: "High" },
+      { d: 90, s: 140, fill: "--z-raised", name: "Above ideal" },
+      { d: 80, s: 120, fill: "--z-ok", name: "Healthy" },
+      { d: 60, s: 90, fill: "--z-low", name: "Low" }
     ];
-    Z.forEach(z => {
-      const a = { x: X(x0), y: Y(z.s), width: X(z.d) - X(x0), height: Y(y0) - Y(z.s) };
-      el("rect", { ...a, fill: surf }, svg); el("rect", { ...a, fill: z.fill, stroke: surf, "stroke-width": 2 }, svg);
-    });
-    el("rect", { x: X(60), y: Y(120), width: X(80) - X(60), height: Y(90) - Y(120), fill: surf, stroke: surf, "stroke-width": 2 }, svg);
-    el("rect", { x: X(60), y: Y(120), width: X(80) - X(60), height: Y(90) - Y(120), fill: `rgb(10 172 35 / ${a(.28)})` }, svg);
-    const txt = (x, y, t, at = {}) => { const n = el("text", { x, y, fill: ink, "font-size": 15, "font-weight": 700, "font-family": F, ...at }, svg); n.textContent = t; return n; };
+    const cp = el("clipPath", { id: "bp-clip" }, el("defs", {}, svg));
+    el("rect", { x: X(x0), y: Y(y1), width: X(x1) - X(x0), height: Y(y0) - Y(y1), rx: 12 }, cp);
+    const g = el("g", { "clip-path": "url(#bp-clip)" }, svg);
+    B.forEach(b => el("rect", { x: X(x0) - 2, y: Y(b.s), width: X(b.d) - X(x0) + 2, height: Y(y0) - Y(b.s) + 2, fill: css(b.fill) }, g));
+    // thin lines every 10, like graph paper
+    for (let v = 50; v < x1; v += 10) el("line", { x1: X(v), x2: X(v), y1: Y(y1), y2: Y(y0), stroke: grid, "stroke-width": 1 }, g);
+    for (let v = 80; v < y1; v += 10) el("line", { x1: X(x0), x2: X(x1), y1: Y(v), y2: Y(v), stroke: grid, "stroke-width": 1 }, g);
+    // a firmer edge where one block meets the next
+    B.slice(1).forEach(b => el("path", { d: `M${X(x0)},${Y(b.s)}H${X(b.d)}V${Y(y0)}`, fill: "none", stroke: surf, "stroke-width": 2.5 }, g));
+    // at home, high starts a little lower: 135/85
+    el("path", { d: `M${X(x0)},${Y(135)}H${X(85)}V${Y(y0)}`, fill: "none", stroke: zink, "stroke-width": 2, "stroke-dasharray": "6 5", opacity: .55 }, g);
+    // axes
     const ax = el("g", { class: "axis" }, svg);
-    for (let v = 80; v <= 200; v += 20) el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, ax).textContent = v;
-    for (let v = 40; v <= 120; v += 20) el("text", { x: X(v), y: Hh - m.b + 22, "text-anchor": "middle" }, ax).textContent = v;
-    el("text", { x: 0, y: 16, fill: ink2, "font-size": 15, "font-family": F }, svg).textContent = "↑ Top number";
-    el("text", { x: W - m.r, y: Hh - 4, "text-anchor": "end", fill: ink2, "font-size": 15, "font-family": F }, svg).textContent = "Bottom number →";
-    const s1 = css("--series-1");
-    if (rs.length > 1) el("path", { d: rs.map((r, i) => `${i ? "L" : "M"}${X(r.dia).toFixed(1)},${Y(r.sys).toFixed(1)}`).join(""), fill: "none", stroke: ink2, "stroke-width": 1.5, opacity: .4, "stroke-dasharray": "3 4" }, svg);
-    rs.forEach((r, i) => el("circle", { cx: X(r.dia), cy: Y(r.sys), r: i === rs.length - 1 ? 9 : 6, fill: s1, stroke: surf, "stroke-width": 2 }, svg));
-    // Labels go on top, each in the first spot that misses the dots and the labels already placed.
-    const taken = rs.map((r, i) => { const rr = (i === rs.length - 1 ? 9 : 6) + 3; return { x: X(r.dia) - rr, y: Y(r.sys) - rr, w: rr * 2, h: rr * 2 }; });
+    const ys = Y(y0) - Y(y0 + 10) >= 24 ? 10 : 20, xs = X(x0 + 10) - X(x0) >= 32 ? 10 : 20;
+    for (let v = y0 + ys; v <= y1; v += ys) el("text", { x: m.l - 8, y: Y(v) + 5, "text-anchor": "end" }, ax).textContent = v;
+    for (let v = x0; v <= x1; v += xs) el("text", { x: X(v), y: Y(y0) + 22, "text-anchor": "middle" }, ax).textContent = v;
+    const ttl = (x, y, t, anchor) => { const n = el("text", { x, y, "text-anchor": anchor, fill: css("--ink"), "font-size": 16, "font-weight": 700, "font-family": F }, svg); n.textContent = t; };
+    ttl(0, 20, "↑ Top number", "start");
+    ttl(W - m.r, Hh - 4, "Bottom number →", "end");
+    // block names, big and bold, in the top-left corner of each block
+    const taken = [];
     const meets = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
-    const place = (t, cands, at, inside = () => true) => {
-      const n = txt(0, 0, t, at); let box = null;
-      for (const [x, y, anchor] of cands) {
-        n.setAttribute("x", x); n.setAttribute("y", y); n.setAttribute("text-anchor", anchor || "start");
-        const b = n.getBBox(); box = { x: b.x - 4, y: b.y - 2, w: b.width + 8, h: b.height + 4 }; // room for the halo
-        if (!b.width || (inside(box) && !taken.some(q => meets(q, box)))) break;
-        box = null;
-      }
-      if (!box) { const [x, y, anchor] = cands[0]; n.setAttribute("x", x); n.setAttribute("y", y); n.setAttribute("text-anchor", anchor || "start"); const b = n.getBBox(); box = { x: b.x, y: b.y, w: b.width, h: b.height }; }
-      taken.push(box); return n;
-    };
-    const inPlot = b => b.x >= 0 && b.x + b.w <= W && b.y >= m.t && b.y + b.h <= Hh - m.b;
-    const halo = { stroke: surf, "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" };
-    // the green box label stays inside the green box
-    const hx = (X(60) + X(80)) / 2, inGreen = b => b.y >= Y(120) && b.y + b.h <= Y(90);
-    place("Healthy", [105, 112, 98, 115, 95].map(v => [hx, Y(v) + 5, "middle"]), { fill: css("--band-ink") }, inGreen);
-    // each zone label stays in its own strip: between its top line and the next zone's top line
-    Z.forEach((z, i) => {
-      const inner = Z[i + 1], top = Y(z.s), bot = inner ? Y(inner.s) : Y(y0), right = X(z.d);
-      const inside = inner ? b => b.y >= top && b.y + b.h <= bot && b.x + b.w <= right : b => b.y >= Y(120) && b.y + b.h <= Y(y0) && (b.x + b.w <= X(60) || b.y >= Y(90));
-      const ys = inner ? [(top + bot) / 2 + 5, top + 16, bot - 4] : [Y(85) + 5, Y(100) + 5, Y(110) + 5];
-      const cands = ys.flatMap(y => [[X(x0) + 8, y, "start"], [right - 8, y, "end"]]);
-      place(z.name, cands, {}, inside);
+    const fs = narrow ? 17 : 20;
+    B.forEach(b => {
+      const n = el("text", { x: X(x0) + (narrow ? 8 : 12), y: Y(b.s) + fs + (narrow ? 1 : 8), fill: zink, stroke: css(b.fill), "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round", "font-size": fs, "font-weight": 700, "font-family": F }, svg);
+      n.textContent = b.name;
+      const bb = n.getBBox(); taken.push({ x: bb.x - 4, y: bb.y - 2, w: bb.width + 8, h: bb.height + 4 });
     });
-    // the reading labels go last so they step round the zone names
-    if (rs.length) {
-      const f = rs[0], l = rs[rs.length - 1], lx = X(l.dia), ly = Y(l.sys), fx = X(f.dia), fy = Y(f.sys);
-      place("Latest", [[lx, ly - 16, "middle"], [lx + 8, ly - 14, "start"], [lx + 16, ly + 5, "start"], [lx + 16, ly - 6, "start"], [lx + 16, ly + 16, "start"], [lx, ly - 28, "middle"], [lx - 16, ly + 5, "end"], [lx, ly + 30, "middle"]], halo, inPlot);
-      if (rs.length > 1) place(fmtShort2(f.date), [[fx + 4, fy - 12, "end"], [fx, fy - 14, "middle"], [fx + 12, fy + 5, "start"], [fx - 12, fy + 5, "end"], [fx, fy + 24, "middle"]], halo, inPlot);
-    }
     if (!rs.length) return;
+    const L = rs.length - 1;
+    rs.forEach((r, i) => {
+      const x = X(r.dia), y = Y(r.sys), gp = r.where === "gp";
+      if (i === L) {
+        el("circle", { cx: x, cy: y, r: 16, fill: "none", stroke: zink, "stroke-width": 2 }, svg);
+        el("circle", { cx: x, cy: y, r: 10, fill: zink, stroke: surf, "stroke-width": 3 }, svg);
+      } else if (gp) el("rect", { x: x - 7, y: y - 7, width: 14, height: 14, rx: 2, fill: zink, stroke: surf, "stroke-width": 2 }, svg);
+      else el("circle", { cx: x, cy: y, r: 7, fill: zink, stroke: surf, "stroke-width": 2 }, svg);
+      const rr = (i === L ? 18 : 9);
+      taken.push({ x: x - rr, y: y - rr, w: rr * 2, h: rr * 2 });
+    });
+    // labels: the latest reading and the highest one, each in the first spot that misses everything else
+    const halo = { fill: zink, "font-size": 16, "font-weight": 700, "font-family": F, stroke: surf, "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" };
+    const inPlot = b => b.x >= X(x0) && b.x + b.w <= X(x1) + 6 && b.y >= Y(y1) && b.y + b.h <= Y(y0);
+    const place = (t, cands) => {
+      // first spot that is inside the chart and clear of everything; failing that, inside with the fewest clashes
+      const n = el("text", halo, svg); n.textContent = t; let best = null;
+      for (const [x, y, anchor] of cands) {
+        n.setAttribute("x", x); n.setAttribute("y", y); n.setAttribute("text-anchor", anchor);
+        const b = n.getBBox(), box = { x: b.x - 4, y: b.y - 2, w: b.width + 8, h: b.height + 4 };
+        const score = (inPlot(box) ? 0 : 100) + taken.filter(q => meets(q, box)).length;
+        if (!best || score < best.score) best = { score, x, y, anchor, box };
+        if (!b.width || score === 0) break;
+      }
+      n.setAttribute("x", best.x); n.setAttribute("y", best.y); n.setAttribute("text-anchor", best.anchor);
+      taken.push(best.box);
+      return best.box;
+    };
+    const around = (x, y, r) => [[x + r + 6, y + 6, "start"], [x, y - r - 8, "middle"], [x, y + r + 20, "middle"], [x - r - 6, y + 6, "end"], [x + r + 4, y - r - 2, "start"], [x - r - 4, y - r - 2, "end"], [x + r + 4, y + r + 14, "start"], [x - r - 4, y + r + 14, "end"], [X(x1) - 8, y + r + 22, "end"], [X(x1) - 8, y - r - 10, "end"], [x - r - 8, y + r + 30, "end"]];
+    const last = rs[L];
+    const lx = X(last.dia), ly = Y(last.sys);
+    place(`Latest ${last.sys}/${last.dia}`, [[lx + 26, ly + 6, "start"], [lx + 26, ly + 14, "start"], [lx + 26, ly + 22, "start"]].concat(around(lx, ly, 16)));
+    const peak = rs.reduce((a, r) => (r.sys + r.dia > a.sys + a.dia ? r : a), rs[0]);
+    if (peak !== last) {
+      // in a tight group the label may sit a little away; a short line then points back to the dot
+      const px = X(peak.dia), py = Y(peak.sys), drop = [1, 2, 3, 4, 5, 6].map(k => [X(x1) - 8, py + 30 + 18 * k, "end"]);
+      const bx = place(`${fmtShort2(peak.date)}: ${peak.sys}/${peak.dia}`, [[Math.min(X(x1), px + 4), py - 16, "end"], [px - 12, py - 14, "start"]].concat(around(px, py, 7), drop));
+      const nx = Math.max(bx.x, Math.min(bx.x + bx.w, px)), ny = Math.max(bx.y, Math.min(bx.y + bx.h, py));
+      if (Math.hypot(nx - px, ny - py) > 11) {
+        const d = Math.hypot(nx - px, ny - py), ux = (nx - px) / d, uy = (ny - py) / d;
+        const ld = el("line", { x1: px + ux * 10, y1: py + uy * 10, x2: nx - ux * 2, y2: ny - uy * 2, stroke: zink, "stroke-width": 2 }, svg);
+        svg.insertBefore(ld, svg.querySelector("circle, rect[width='14']"));
+      }
+    }
+    // tap or point for each reading
     const tip = tipFor(wrap);
     const hit = el("rect", { x: 0, y: 0, width: W, height: Hh, fill: "transparent" }, svg);
     function show(evt) {
       const b = svg.getBoundingClientRect(), sx = (evt.clientX - b.left) / b.width * W, sy = (evt.clientY - b.top) / b.height * Hh;
-      let best = rs[0], bd = Infinity; rs.forEach(r => { const dd = (X(r.dia) - sx) ** 2 + (Y(r.sys) - sy) ** 2; if (dd < bd) { bd = dd; best = r; } });
-      tip.innerHTML = `<b>${best.sys}/${best.dia} mmHg</b> · ${cap(ZONE_NAME[bpZone(best.sys, best.dia, best.where)])}<br><span class="muted">${fmtD(parseD(best.date))}</span>`;
+      let best = rs[0], bd = Infinity; rs.forEach(r => { const dd = (X(r.dia) - sx) ** 2 + (Y(r.sys) - sy) ** 2; if (dd <= bd) { bd = dd; best = r; } });
+      tip.innerHTML = `<b>${best.sys}/${best.dia} mmHg</b> · ${cap(ZONE_NAME[bpZone(best.sys, best.dia, best.where)])}<br><span class="muted">${fmtD(parseD(best.date))} · ${esc(WHERE[best.where] || best.where)}</span>`;
       tip.classList.add("on");
       const wr = wrap.getBoundingClientRect(), left = b.left - wr.left + X(best.dia) / W * b.width, top = b.top - wr.top + Y(best.sys) / Hh * b.height;
-      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(wr.width - tw, left - tw / 2)) + "px"; tip.style.top = (top - tip.offsetHeight - 16) + "px";
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(wr.width - tw, left - tw / 2)) + "px"; tip.style.top = (top - tip.offsetHeight - 20) + "px";
     }
     hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") tip.classList.remove("on"); });
   }
@@ -987,23 +1048,35 @@ footer p + p { margin-top: 8px; }
     // "High" starts at 135/85 for home readings and 140/90 at the surgery.
     const allHome = shown.every(r => r.where !== "gp"), hiS = allHome ? 135 : 140, hiD = allHome ? 85 : 90;
     const rd = mk("sys").map((p, i) => ({ t: p.t, sys: shown[i].sys, dia: shown[i].dia, where: shown[i].where, sub: p.sub }));
-    bpChart($("#chart-bp"), { title: "Top and bottom numbers", label: "Blood pressure readings: top and bottom numbers", readings: rd, hiS, hiD, xTicks: ts, padT, dayLines });
+    // The day-by-day line chart lives in a fold. It can only measure itself once the fold is open.
+    const det = $("#bp-time");
+    const drawTime = () => bpChart($("#chart-bp-time"), { title: "Top and bottom numbers, day by day", label: "Blood pressure readings: top and bottom numbers by date", readings: rd, hiS, hiD, xTicks: ts, padT, dayLines });
+    det._draw = drawTime;
+    if (!det._wired) { det.addEventListener("toggle", () => { if (det.open) det._draw(); }); det._wired = true; }
+    if (det.open) drawTime();
     const hasHome = shown.some(r => r.where !== "gp"), hasGP = shown.some(r => r.where === "gp");
     const key = (sq, c, hollow) => `<svg class="key" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${sq ? `<rect x="2" y="2" width="10" height="10" rx="2"` : `<circle cx="7" cy="7" r="5"`} fill="${hollow ? "none" : c}" stroke="${c}" stroke-width="2"/></svg>`;
-    $("#bp-legend").innerHTML = `<span>${key(false, css("--series-1"), allHome)}Top number</span><span>${key(true, css("--series-2"), allHome)}Bottom number</span>` + (hasGP && hasHome ? `<span>Filled = surgery, hollow = home</span>` : "") + `<span>- - - High${allHome ? " (home: 135/85)" : ""}</span>`;
-    $("#bp-bands").textContent = "The green bands are the healthy ranges: top number 90 to 120, bottom number 60 to 80. Tap or point at the chart to see each reading.";
+    $("#bp-time-legend").innerHTML = `<span>${key(false, css("--series-1"), allHome)}Top number</span><span>${key(true, css("--series-2"), allHome)}Bottom number</span>` + (hasGP && hasHome ? `<span>Filled = surgery, hollow = home</span>` : "") + `<span>- - - High${allHome ? " (home: 135/85)" : ""}</span>`;
+    // The main chart: every reading (up to the last 20) on the coloured ranges
+    const rr = bp.slice(-20), ink = css("--z-ink"), ink2 = css("--ink");
+    const anyGP = rr.some(r => r.where === "gp");
+    $("#bp-legend").innerHTML =
+      `<span><svg class="key" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="${ink2}"/></svg>Your readings</span>` +
+      `<span><svg class="key" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="${ink2}" stroke-width="2"/><circle cx="11" cy="11" r="5" fill="${ink2}"/></svg>Latest</span>` +
+      (anyGP ? `<span><svg class="key" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="2" fill="${ink2}"/></svg>At the surgery</span>` : "") +
+      `<span><svg class="key" width="28" height="14" viewBox="0 0 28 14" aria-hidden="true"><line x1="1" y1="7" x2="27" y2="7" stroke="${ink2}" stroke-width="2" stroke-dasharray="6 5"/></svg>At home, high starts at 135/85</span>`;
+    bpRangeChart($("#chart-bp"), rr);
+    // highest reading against the latest, in words
+    const hi = rr.reduce((a, r) => (r.sys + r.dia > a.sys + a.dia ? r : a), rr[0]);
+    const zl0 = bpZone(last.sys, last.dia, last.where), zh = bpZone(hi.sys, hi.dia, hi.where);
+    $("#zone-text").textContent = hi === last || rr.length === 1
+      ? `Your latest reading, ${last.sys}/${last.dia} on ${fmtShort2(last.date)}, is ${ZONE_NAME[zl0]}. The aim is to keep your dot in the green, or the yellow at most.`
+      : `Highest: ${hi.sys}/${hi.dia} on ${fmtShort2(hi.date)}, ${ZONE_NAME[zh]}. Latest: ${last.sys}/${last.dia} on ${fmtShort2(last.date)}, ${ZONE_NAME[zl0]}.` +
+        (ZONE_RANK[zh] - ZONE_RANK[zl0] >= 2 ? " A big step down. The aim now is to keep your dot in the green, or the yellow at most." : ZONE_RANK[zl0] > ZONE_RANK[zh] ? " It has gone up, so keep a close eye on it." : " Keep taking readings so you can see where it settles.");
     // "You now" on the ladder
     document.querySelectorAll("#bp-ladder .you-tag").forEach(n => n.remove());
     const zl = bpZone(last.sys, last.dia, last.where), row = $(`#bp-ladder [data-z="${zl}"] .top`);
     if (row) row.querySelector(".pill").insertAdjacentHTML("afterend", `<span class="you-tag">You now</span>`);
-    // Home readings on the zone chart
-    const homeR = shown.filter(r => r.where !== "gp");
-    zoneChart($("#chart-zone"), homeR);
-    if (homeR.length) {
-      const f = homeR[0], l = homeR[homeR.length - 1], zf = bpZone(f.sys, f.dia), zz = bpZone(l.sys, l.dia);
-      $("#zone-text").textContent = homeR.length === 1 ? `Your reading on ${fmtShort2(l.date)} is ${ZONE_NAME[zz]}.` :
-        `Your first reading, on ${fmtShort2(f.date)}, was ${ZONE_NAME[zf]}. Your latest, on ${fmtShort2(l.date)}, is ${ZONE_NAME[zz]}.` + (ZONE_RANK[zf] - ZONE_RANK[zz] >= 2 ? " That is a big step down. The aim now is to keep it in the yellow or green." : ZONE_RANK[zz] > ZONE_RANK[zf] ? " It has gone up, so keep a close eye on it." : "");
-    } else $("#zone-text").textContent = "Add home readings to see where they fall.";
     // Risk bars
     const RISK = [[120, 1], [140, 2], [160, 4], [180, 8]];
     const near = v => RISK.reduce((a, r) => (Math.abs(r[0] - v) < Math.abs(a[0] - v) ? r : a))[0];
@@ -1037,6 +1110,22 @@ footer p + p { margin-top: 8px; }
     }
   }
 
+  /* ---------- quick weight ---------- */
+  $("#w-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const fb = $("#w-fb"), inp = $("#w-in"), kg = Math.round(+inp.value * 10) / 10;
+    if (!(kg >= 40 && kg <= 250)) { fb.innerHTML = "<b>Please put your weight in kilograms, between 40 and 250.</b>"; return; }
+    const r = { id: Date.now(), date: todayISO(), kg };
+    const a = loadW(); a.push(r); saveW(a); inp.value = "";
+    renderAll();
+    fb.innerHTML = `Saved ${num(kg)} kg for today.<button type="button" data-undo="${r.id}">Undo</button>`;
+  });
+  $("#w-fb").addEventListener("click", e => {
+    const b = e.target.closest("[data-undo]"); if (!b) return;
+    saveW(loadW().filter(r => String(r.id) !== b.dataset.undo)); renderAll();
+    $("#w-fb").textContent = "Removed.";
+  });
+
   /* ---------- log ---------- */
   const form = $("#log-form");
   form.date.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -1065,8 +1154,8 @@ footer p + p { margin-top: 8px; }
     const sent = H.HOME_READINGS.map((r, i) => ({ ...r, id: i + 1, where: r.where || "home", fixed: true }));
     const mine = [...sent, ...local].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
     const tbl = $("#readings");
-    if (!mine.length) { tbl.innerHTML = `<tr><td class="muted">No home readings yet. Your first one will appear here.</td></tr>`; $("#avg").innerHTML = ""; $("#share").hidden = true; return; }
-    $("#share").hidden = !local.length;
+    if (!mine.length) { tbl.innerHTML = `<tr><td class="muted">No home readings yet. Your first one will appear here.</td></tr>`; $("#avg").innerHTML = ""; $("#share").hidden = !loadW().length; return; }
+    $("#share").hidden = !local.length && !loadW().length;
     tbl.innerHTML = mine.slice(0, 30).map(r => { const st = bpStatus(r.sys, r.dia, r.where); return `<tr><td><b>${r.sys}/${r.dia}</b><span class="sub">${fmtD(parseD(r.date))} · ${WHERE[r.where]}${r.fixed ? " · sent" : ""}${r.pulse ? " · pulse " + r.pulse : ""}${r.kg ? " · " + r.kg + " kg" : ""}</span></td><td>${pill(st.kind, st.label)}${r.fixed ? "" : `<br><button class="x" data-del="${r.id}">Remove</button>`}</td></tr>`; }).join("");
     const home = local.filter(r => r.where === "home" && (Date.now() - parseD(r.date)) < 8 * 864e5);
     if (home.length >= 2) {
@@ -1078,7 +1167,9 @@ footer p + p { margin-top: 8px; }
   $("#readings").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; saveLocal(loadLocal().filter(r => String(r.id) !== b.dataset.del)); renderAll(); });
   $("#share").addEventListener("click", async () => {
     const mine = loadLocal().slice().sort((a, b) => a.date.localeCompare(b.date));
-    const text = "My blood pressure readings:\n" + mine.map(r => `${fmtD(parseD(r.date))}: ${r.sys}/${r.dia} (${WHERE[r.where]})${r.pulse ? ", pulse " + r.pulse : ""}${r.kg ? ", " + r.kg + " kg" : ""}`).join("\n");
+    const ws = loadW().slice().sort((a, b) => a.date.localeCompare(b.date));
+    const text = (mine.length ? "My blood pressure readings:\n" + mine.map(r => `${fmtD(parseD(r.date))}: ${r.sys}/${r.dia} (${WHERE[r.where]})${r.pulse ? ", pulse " + r.pulse : ""}${r.kg ? ", " + r.kg + " kg" : ""}`).join("\n") : "") +
+      (ws.length ? (mine.length ? "\n\n" : "") + "My weight:\n" + ws.map(r => `${fmtD(parseD(r.date))}: ${num(r.kg)} kg`).join("\n") : "");
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
     location.href = "https://wa.me/?text=" + encodeURIComponent(text);
   });
@@ -1087,13 +1178,13 @@ footer p + p { margin-top: 8px; }
   function renderWeight() {
     const w = allWeights(); const last = w[w.length - 1]; const h2 = H.heightM * H.heightM; const bmi = last.kg / h2;
     $("#w-kg").textContent = num(last.kg);
-    $("#w-label").textContent = `${fmtD(parseD(last.date))} · GP surgery`;
+    $("#w-label").textContent = `${fmtD(parseD(last.date))} · ${last.where === "gp" ? "GP surgery" : "home scales"}`;
     $("#w-pill").innerHTML = bmi >= 30 ? pill("serious", `BMI ${bmi.toFixed(1)}`) : bmi >= 25 ? pill("warn", `BMI ${bmi.toFixed(1)}`) : pill("good", `BMI ${bmi.toFixed(1)}`);
     const lo = Math.round(18.5 * h2), hi = Math.round(24.9 * h2);
     $("#w-facts").innerHTML = [
       ["Healthy weight for your height", `${lo} to ${hi} kg`],
       ["Ideal weight noted by your GP", `${H.gpIdealWeight} kg`],
-      ["A good first goal", `${Math.round(last.kg - 5)} kg (5 kg off)`],
+      ["A good first goal", `${Math.round(w[0].kg - 5)} kg (5 kg off your first weight)`],
       ["Average BMI, men aged 65 to 74", "about 29"]
     ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
     const band = css("--band");
@@ -1106,8 +1197,15 @@ footer p + p { margin-top: 8px; }
       ],
       ticks: [{ v: 28.9, label: "Average man 65–74", anchor: "end" }, { v: bmi, label: `You ${bmi.toFixed(1)}`, anchor: "start", noLine: true }]
     });
-    if (w.length > 1) { const mn = Math.min(lo - 2, ...w.map(x => x.kg)), mx = Math.max(...w.map(x => x.kg)) + 4; trendChart($("#chart-weight"), { title: "Weight over time", points: w.map(x => ({ t: +parseD(x.date), v: x.kg, tip: `${num(x.kg)} kg` })), yMin: mn, yMax: mx, yTicks: niceTicks(mn, mx), band: [lo, hi], bandLabel: "Healthy", unit: "kg" }); }
-    else $("#chart-weight").innerHTML = `<p class="note small">Add your weight when you take a blood pressure reading, and a weight chart will appear here.</p>`;
+    // Always drawn, running up to today, so a single weight still shows where it sits.
+    const goal = Math.round(w[0].kg - 5), today = +parseD(todayISO());
+    const mn = 55, mx = Math.max(110, Math.ceil((Math.max(...w.map(x => x.kg)) + 4) / 5) * 5);
+    const wl = t => t === today ? "Today" : today - t < 60 * 864e5 ? `${new Date(t).getDate()} ${MON[new Date(t).getMonth()]}` : `${MON[new Date(t).getMonth()]} ${new Date(t).getFullYear()}`;
+    const ticks = [...new Set(w.map(x => +parseD(x.date)).concat(today))].map(t => ({ t, label: wl(t) }));
+    trendChart($("#chart-weight"), { title: "Your weight over time", label: "Weight over time, with the healthy range and a first goal", height: 240,
+      points: w.map(x => ({ t: +parseD(x.date), v: x.kg, shape: x.where === "gp" ? "square" : undefined, tip: `${num(x.kg)} kg`, sub: x.where === "gp" ? "GP surgery" : "home scales" })),
+      tMax: today, padT: Math.max((today - +parseD(w[0].date)) * 0.05, 3 * 864e5), xTicks: ticks, yMin: mn, yMax: mx, yTicks: niceTicks(mn, mx), band: [lo, hi], bandLabel: "Healthy", unit: "kg",
+      lines: [{ v: goal, label: `Goal ${goal}` }] });
   }
 
   /* ---------- blood tests ---------- */
