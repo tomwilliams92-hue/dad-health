@@ -19,7 +19,17 @@ window.HEALTH = {
 
   // Readings added later (by Tom, from what Dad sends). Same shape as the log:
   // { date: "2026-12-20", sys: 145, dia: 92, pulse: 70, kg: 100 }
-  HOME_READINGS: [],
+  // Sent on WhatsApp, 17 Dec 2026 (home monitor). Kept in the order taken each day.
+  HOME_READINGS: [
+    { date: "2026-12-11", sys: 192, dia: 128 },
+    { date: "2026-12-11", sys: 180, dia: 117 },
+    { date: "2026-12-11", sys: 188, dia: 115 },
+    { date: "2026-12-15", sys: 158, dia: 97 },
+    { date: "2026-12-15", sys: 158, dia: 99 },
+    { date: "2026-12-16", sys: 148, dia: 90 },
+    { date: "2026-12-16", sys: 130, dia: 79 },
+    { date: "2026-12-17", sys: 125, dia: 76 }
+  ],
 
   // Blood tests. v = [2024, 2025, 2026]; null = not tested that time.
   // lo / hi = the lab's normal range printed on the results.

@@ -324,6 +324,7 @@ footer p + p { margin-top: 8px; }
         <div class="chart" id="chart-sys" style="margin-top:24px"></div>
         <div class="chart" id="chart-dia"></div>
         <div class="legend" id="bp-legend"></div>
+        <p class="small muted mt-16" id="bp-older" hidden></p>
       </div>
 
       <div class="grid">
@@ -386,7 +387,7 @@ footer p + p { margin-top: 8px; }
 
       <div class="grid">
         <div class="card reveal">
-        <div class="card-head"><div><h3>Your readings</h3><p class="card-sub">Newest first. Only saved on this phone until you send them.</p></div></div>
+        <div class="card-head"><div><h3>Your readings</h3><p class="card-sub">Newest first. Ones you've already sent are kept here. New ones stay on this phone until you send them.</p></div></div>
         <div id="avg"></div>
         <table class="readings mt-16" id="readings"></table>
         <div class="btn-row mt-16">
@@ -580,7 +581,7 @@ footer p + p { margin-top: 8px; }
   const saveLocal = a => localStorage.setItem(KEY, JSON.stringify(a));
   function allBP() {
     const base = H.bp.map(r => ({ date: r.date, sys: r.sys, dia: r.dia, where: "gp", fixed: true }));
-    const extra = H.HOME_READINGS.map(r => ({ ...r, where: r.where || "home", fixed: true }));
+    const extra = H.HOME_READINGS.map((r, i) => ({ ...r, id: i + 1, where: r.where || "home", fixed: true }));
     const mine = loadLocal();
     return [...base, ...extra, ...mine].filter(r => r.sys && r.dia).sort((a, b) => a.date.localeCompare(b.date) || (a.id || 0) - (b.id || 0));
   }
@@ -601,7 +602,7 @@ footer p + p { margin-top: 8px; }
     wrap.appendChild(svg);
     const pts = o.points;
     let t0 = Math.min(...pts.map(p => p.t)), t1 = Math.max(...pts.map(p => p.t));
-    const padT = Math.max((t1 - t0) * 0.08, 45 * 864e5);
+    const padT = o.padT != null ? o.padT : Math.max((t1 - t0) * 0.08, 45 * 864e5);
     t0 -= padT; t1 += padT;
     const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
     const Y = v => m.t + (1 - (v - o.yMin) / (o.yMax - o.yMin)) * (Hh - m.t - m.b);
@@ -624,11 +625,16 @@ footer p + p { margin-top: 8px; }
       const lt = el("text", { x: plotR + 8, y: Y(L.v) + 4, fill: css("--ink-2"), "font-size": 15, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
       lt.textContent = L.label;
     });
-    const xt = o.xTicks || pts.map(p => p.t);
-    const seen = new Set();
-    xt.forEach(t => {
-      const lab = fmtShort(new Date(t)); if (seen.has(lab)) return; seen.add(lab);
-      const tx = el("text", { x: X(t), y: Hh - 6, "text-anchor": "middle" }, ax); tx.textContent = lab;
+    if (o.dayLines) for (let d = Math.ceil(t0 / 864e5) * 864e5; d < t1; d += 864e5) {
+      const dd = new Date(d); dd.setHours(0, 0, 0, 0); const x = X(+dd);
+      if (x > m.l + 2 && x < plotR - 2) el("line", { x1: x, x2: x, y1: m.t, y2: Hh - m.b, "stroke-width": 1, opacity: .6 }, ax);
+    }
+    const xt = (o.xTicks || pts.map(p => p.t)).map(t => typeof t === "number" ? { t, label: fmtShort(new Date(t)) } : t);
+    const seen = new Set(); let lastR = -Infinity;
+    xt.forEach(({ t, label }) => {
+      const x = X(t), hw = label.length * 4.5;
+      if (seen.has(label) || x - hw < lastR + 8) return; seen.add(label); lastR = x + hw;
+      const tx = el("text", { x, y: Hh - 6, "text-anchor": "middle" }, ax); tx.textContent = label;
     });
     const s1 = css("--series-1"), surf = css("--card");
     if (pts.length > 1) {
@@ -641,8 +647,8 @@ footer p + p { margin-top: 8px; }
       else el("circle", { cx, cy, r: 6, fill: s1, stroke: surf, "stroke-width": 2 }, svg);
     });
     const last = pts[pts.length - 1];
-    const lv = el("text", { x: X(last.t), y: Y(Math.min(o.yMax, last.v)) - 14, "text-anchor": pts.length > 1 ? "end" : "middle", dx: pts.length > 1 ? 4 : 0, fill: css("--ink"), "font-size": 16, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif", stroke: css("--card"), "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" }, svg);
-    lv.textContent = num(last.v);
+    const lv = o.noLast ? null : el("text", { x: X(last.t), y: Y(Math.min(o.yMax, last.v)) - 14, "text-anchor": pts.length > 1 ? "end" : "middle", dx: pts.length > 1 ? 4 : 0, fill: css("--ink"), "font-size": 16, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif", stroke: css("--card"), "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" }, svg);
+    if (lv) lv.textContent = num(last.v);
 
     const cross = el("line", { y1: m.t, y2: Hh - m.b, stroke: css("--ink-2"), "stroke-width": 1, opacity: 0 }, svg);
     const hit = el("rect", { x: m.l - 16, y: 0, width: plotR - m.l + 32, height: Hh, fill: "transparent", style: "cursor:crosshair" }, svg);
@@ -703,14 +709,37 @@ footer p + p { margin-top: 8px; }
     $("#bp-latest").textContent = `${last.sys}/${last.dia}`;
     $("#bp-latest-label").textContent = `${fmtD(parseD(last.date))} · ${WHERE[last.where] || last.where}`;
     $("#bp-latest-pill").innerHTML = pill(st.kind, st.label);
+    const DAY = 864e5, lastT = +parseD(last.date);
+    // Charts show the last 30 days when there are enough readings; older ones are named underneath.
+    const recent = bp.filter(r => lastT - +parseD(r.date) <= 30 * DAY);
+    const zoom = recent.length >= 2 && recent.length < bp.length;
+    const shown = recent.length >= 2 ? recent : bp, older = bp.filter(r => !shown.includes(r));
+    const peak = shown.reduce((a, r) => (r.sys > a.sys ? r : a), shown[0]);
     const fixedOnly = bp.every(r => r.fixed) && bp.length === 1;
-    $("#bp-latest-text").textContent = st.text + (fixedOnly ? " This is the only reading on your results so far. Add home readings to see how it is really doing." : "");
-    const mk = k => bp.map(r => ({ t: +parseD(r.date), v: r[k], shape: r.where === "gp" ? "square" : "hollow", tip: `${r.sys}/${r.dia} mmHg`, sub: WHERE[r.where] || r.where }));
-    const ts = bp.map(r => +parseD(r.date));
-    trendChart($("#chart-sys"), { title: "Top number", points: mk("sys"), yMin: 80, yMax: 190, yTicks: [80, 100, 120, 140, 160, 180], band: [90, 120], bandLabel: "Healthy", lines: [{ v: 140, label: "High" }], unit: "mmHg", xTicks: ts, height: 190 });
-    trendChart($("#chart-dia"), { title: "Bottom number", points: mk("dia"), yMin: 40, yMax: 120, yTicks: [40, 60, 80, 100, 120], band: [60, 80], bandLabel: "Healthy", lines: [{ v: 90, label: "High" }], unit: "mmHg", xTicks: ts, height: 170 });
-    const hasHome = bp.some(r => r.where !== "gp"), hasGP = bp.some(r => r.where === "gp");
-    $("#bp-legend").innerHTML = (hasGP ? `<span><i></i>At the surgery</span>` : "") + (hasHome ? `<span><i class="circle"></i>At home</span>` : "") + `<span>- - - High</span>`;
+    const trend = peak !== last && peak.sys - last.sys >= 10 ? ` Well down from ${peak.sys}/${peak.dia} on ${fmtD(parseD(peak.date))}. Keep taking readings so your GP can see it stays down.` : "";
+    $("#bp-latest-text").textContent = st.text + trend + (fixedOnly ? " This is the only reading on your results so far. Add home readings to see how it is really doing." : "");
+    // Same-day readings are spread across the day, in the order taken.
+    const byDay = {}; shown.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+    const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+    const mk = k => shown.map(r => {
+      const day = byDay[r.date], i = day.indexOf(r), n = day.length;
+      return { t: +parseD(r.date) + DAY * (n > 1 ? 0.2 + 0.6 * i / (n - 1) : 0.5), v: r[k], shape: r.where === "gp" ? "square" : "hollow", tip: `${r.sys}/${r.dia} mmHg`, sub: (WHERE[r.where] || r.where) + (n > 1 ? `, ${ORD[i] || i + 1 + "th"} of ${n} that day` : "") };
+    });
+    let ts, padT, dayLines = false;
+    if (zoom || shown.every(r => lastT - +parseD(r.date) <= 60 * DAY)) {
+      let prevM = -1;
+      ts = Object.keys(byDay).map(d => { const dt = parseD(d), lab = dt.getMonth() !== prevM ? `${dt.getDate()} ${MON[dt.getMonth()]}` : String(dt.getDate()); prevM = dt.getMonth(); return { t: +dt + DAY / 2, label: lab }; });
+      padT = DAY / 2; dayLines = true;
+    } else ts = shown.map(r => +parseD(r.date) + DAY / 2);
+    // "High" starts at 135/85 for home readings and 140/90 at the surgery.
+    const allHome = shown.every(r => r.where !== "gp"), hiS = allHome ? 135 : 140, hiD = allHome ? 85 : 90;
+    trendChart($("#chart-sys"), { title: "Top number", points: mk("sys"), yMin: 80, yMax: 200, yTicks: [80, 100, 120, 140, 160, 180, 200], band: [90, 120], bandLabel: "Healthy", lines: [{ v: hiS, label: "High" }, { v: 180, label: "Very high" }], unit: "mmHg", xTicks: ts, padT, dayLines, noLast: dayLines, height: 200 });
+    trendChart($("#chart-dia"), { title: "Bottom number", points: mk("dia"), yMin: 40, yMax: 130, yTicks: [40, 60, 80, 100, 120], band: [60, 80], bandLabel: "Healthy", lines: [{ v: hiD, label: "High" }, { v: 120, label: "Very high" }], unit: "mmHg", xTicks: ts, padT, dayLines, noLast: dayLines, height: 180 });
+    const hasHome = shown.some(r => r.where !== "gp"), hasGP = shown.some(r => r.where === "gp");
+    $("#bp-legend").innerHTML = (hasGP ? `<span><i></i>At the surgery</span>` : "") + (hasHome ? `<span><i class="circle"></i>At home</span>` : "") + `<span>- - - High${allHome ? " (home: 135/85)" : ""} and very high</span>`;
+    const o = older[older.length - 1];
+    $("#bp-older").textContent = zoom ? `The charts show the last 30 days. ${older.length > 1 ? "Most recent earlier reading" : "Earlier reading"}: ${o.sys}/${o.dia} at the ${WHERE[o.where] === "home" ? "home" : WHERE[o.where] || o.where}, ${fmtD(parseD(o.date))}.` : "";
+    $("#bp-older").hidden = !zoom;
   }
 
   /* ---------- log ---------- */
@@ -737,12 +766,14 @@ footer p + p { margin-top: 8px; }
     renderAll();
   });
   function renderLog() {
-    const mine = loadLocal().slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    const local = loadLocal();
+    const sent = H.HOME_READINGS.map((r, i) => ({ ...r, id: i + 1, where: r.where || "home", fixed: true }));
+    const mine = [...sent, ...local].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
     const tbl = $("#readings");
     if (!mine.length) { tbl.innerHTML = `<tr><td class="muted">No home readings yet. Your first one will appear here.</td></tr>`; $("#avg").innerHTML = ""; $("#share").hidden = true; return; }
-    $("#share").hidden = false;
-    tbl.innerHTML = mine.slice(0, 30).map(r => { const st = bpStatus(r.sys, r.dia, r.where); return `<tr><td><b>${r.sys}/${r.dia}</b><span class="sub">${fmtD(parseD(r.date))} · ${WHERE[r.where]}${r.pulse ? " · pulse " + r.pulse : ""}${r.kg ? " · " + r.kg + " kg" : ""}</span></td><td>${pill(st.kind, st.label)}<br><button class="x" data-del="${r.id}">Remove</button></td></tr>`; }).join("");
-    const home = mine.filter(r => r.where === "home" && (Date.now() - parseD(r.date)) < 8 * 864e5);
+    $("#share").hidden = !local.length;
+    tbl.innerHTML = mine.slice(0, 30).map(r => { const st = bpStatus(r.sys, r.dia, r.where); return `<tr><td><b>${r.sys}/${r.dia}</b><span class="sub">${fmtD(parseD(r.date))} · ${WHERE[r.where]}${r.fixed ? " · sent" : ""}${r.pulse ? " · pulse " + r.pulse : ""}${r.kg ? " · " + r.kg + " kg" : ""}</span></td><td>${pill(st.kind, st.label)}${r.fixed ? "" : `<br><button class="x" data-del="${r.id}">Remove</button>`}</td></tr>`; }).join("");
+    const home = local.filter(r => r.where === "home" && (Date.now() - parseD(r.date)) < 8 * 864e5);
     if (home.length >= 2) {
       const as = Math.round(home.reduce((s, r) => s + r.sys, 0) / home.length), ad = Math.round(home.reduce((s, r) => s + r.dia, 0) / home.length);
       const st = bpStatus(as, ad, "home");
