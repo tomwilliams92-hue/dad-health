@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Dad's health</title>
+<meta name="theme-color" content="#f4f5f7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Three style directions (Tom picks one; the rest get deleted) ---------- */
+:root, [data-style="clear"] {
+  color-scheme: light;
+  --bg: #f4f5f7; --card: #ffffff; --raised: #ffffff;
+  --ink: #191919; --ink-2: #5c5c5c; --line: rgb(0 0 0 / .1);
+  --accent: #1b64be; --accent-ink: #ffffff; --accent-soft: #e8f1fc;
+  --series-1: #257de0; --band: rgb(10 172 35 / .12); --band-ink: #006c10;
+  --good: #0aac23; --good-ink: #006c10; --warn: #fbb315; --warn-ink: #7a5200;
+  --serious: #f18a59; --serious-ink: #9a3a0d; --critical: #dc3c3d; --critical-ink: #a32021;
+  --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --radius: 16px;
+}
+[data-style="warm"] {
+  color-scheme: light;
+  --bg: #f3eee4; --card: #fffdf8; --raised: #fffdf8;
+  --ink: #2a2723; --ink-2: #6a645a; --line: rgb(60 45 20 / .14);
+  --accent: #2f6b4f; --accent-ink: #ffffff; --accent-soft: #e6efe9;
+  --band: rgb(10 172 35 / .13);
+  --head-font: "Fraunces", Georgia, serif;
+  --radius: 12px;
+}
+[data-style="night"] {
+  color-scheme: dark;
+  --bg: #121212; --card: #1c1c1c; --raised: #262626;
+  --ink: #efefef; --ink-2: #a3a3a3; --line: rgb(255 255 255 / .12);
+  --accent: #338ced; --accent-ink: #0b0b0b; --accent-soft: rgb(51 140 237 / .16);
+  --series-1: #338ced; --band: rgb(10 172 35 / .18); --band-ink: #5fd473;
+  --good-ink: #5fd473; --warn-ink: #fbc54a; --serious-ink: #f5a27a; --critical-ink: #f07a7b;
+  --head-font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  font: 400 18px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+h1, h2, h3 { font-family: var(--head-font); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 32px; }
+h2 { font-size: 24px; }
+h3 { font-size: 18px; }
+p { margin: 0; }
+a { color: var(--accent); }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 16px; }
+.stack > * + * { margin-top: 16px; }
+.stack-sm > * + * { margin-top: 8px; }
+
+/* Options bar (only shown with #options in the link) */
+.options { display: none; position: sticky; top: 0; z-index: 30; background: #191919; color: #fff; padding: 12px 16px; }
+.options.on { display: block; }
+.options .row { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.options button { font: inherit; font-size: 16px; border: 1px solid rgb(255 255 255 / .3); background: transparent; color: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.options button[aria-pressed="true"] { background: #fff; color: #191919; }
+
+/* Header + nav */
+header.top { padding: 32px 0 16px; }
+header.top .kicker { font-size: 16px; color: var(--ink-2); margin-bottom: 8px; }
+nav.jump { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 8px 0; margin: 0 -16px; }
+.options.on ~ .wrap nav.jump { top: 56px; }
+nav.jump .strip { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none;
+  mask: linear-gradient(90deg, transparent, #000 16px calc(100% - 32px), transparent); }
+nav.jump .strip::-webkit-scrollbar { display: none; }
+nav.jump a { flex: none; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 16px; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Cards */
+section { margin-top: 32px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 16px; }
+@media (min-width: 560px) { .card { padding: 24px; } }
+.card + .card { margin-top: 16px; }
+.section-head { margin-bottom: 16px; }
+.section-head p { margin-top: 8px; }
+
+/* Status pills: always icon + word, never colour alone */
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 2px 12px 2px 8px; white-space: nowrap; }
+.pill svg { width: 16px; height: 16px; flex: none; }
+.pill.good { color: var(--good-ink); background: rgb(10 172 35 / .12); }
+.pill.warn { color: var(--warn-ink); background: rgb(251 179 21 / .2); }
+.pill.serious { color: var(--serious-ink); background: rgb(241 138 89 / .2); }
+.pill.critical { color: var(--critical-ink); background: rgb(220 60 61 / .14); }
+
+/* Hero */
+.hero h2 { font-size: 28px; }
+.hero .verdicts { display: grid; gap: 8px; margin-top: 24px; }
+.verdict { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+.verdict:first-child { border-top: 0; }
+.verdict b { display: block; }
+
+/* Big number */
+.bignum { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bignum .n { font-family: var(--head-font); font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bignum .u { font-size: 18px; color: var(--ink-2); }
+
+/* Callouts */
+.note { border-radius: calc(var(--radius) - 8px); padding: 16px; background: var(--accent-soft); }
+.note.urgent { background: rgb(220 60 61 / .1); border: 1px solid rgb(220 60 61 / .35); }
+.note.urgent h3 { color: var(--critical-ink); }
+
+/* Charts */
+.chart { position: relative; margin-top: 16px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.chart .title { font-weight: 700; font-size: 16px; }
+.chart .legend { display: flex; gap: 16px; font-size: 16px; color: var(--ink-2); margin-top: 4px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; background: var(--series-1); }
+.legend i.circle { border-radius: 50%; background: transparent; border: 2px solid var(--series-1); }
+.tip { position: absolute; pointer-events: none; background: var(--raised); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; font-size: 16px; line-height: 1.35; white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / .12);
+  opacity: 0; transform: scale(.95); transform-origin: bottom center; transition: opacity .12s ease-out, transform .12s ease-out; z-index: 5; }
+.tip.on { opacity: 1; transform: scale(1); transition-duration: .2s; }
+.axis text { fill: var(--ink-2); font-size: 14px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.axis line, .grid line { stroke: var(--line); }
+
+/* Range bar */
+.range { margin-top: 12px; }
+.range svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Test cards */
+.test { padding: 16px 0; border-top: 1px solid var(--line); }
+.test:first-of-type { border-top: 0; padding-top: 8px; }
+.test .row1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.test .val { font-family: var(--head-font); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.test .val small { font-family: "Atkinson Hyperlegible", sans-serif; font-size: 14px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.history { display: flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 16px; margin-top: 4px; flex-wrap: wrap; }
+.history b { color: var(--ink); }
+details.more { margin-top: 8px; }
+details.more summary { cursor: pointer; color: var(--accent); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+
+/* Recommendations */
+ol.recs { list-style: none; padding: 0; margin: 0; counter-reset: r; }
+ol.recs li { counter-increment: r; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+ol.recs li:first-child { border-top: 0; padding-top: 0; }
+ol.recs li::before { content: counter(r); width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  font-weight: 700; display: grid; place-items: center; font-family: var(--head-font); }
+ol.recs .why { display: block; margin-top: 4px; font-size: 16px; color: var(--ink-2); }
+.good-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.good-list li { display: flex; gap: 8px; align-items: flex-start; }
+.good-list svg { width: 20px; height: 20px; flex: none; margin-top: 4px; color: var(--good-ink); }
+
+/* Form */
+form.log { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+form.log label { display: grid; gap: 8px; font-weight: 700; font-size: 16px; }
+form.log .full { grid-column: 1 / -1; }
+form.log input, form.log select { font: inherit; font-size: 20px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 52px; width: 100%; }
+form.log input:focus, form.log select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 24px; min-height: 52px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.feedback { display: none; }
+.feedback.on { display: block; }
+table.readings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.readings td { padding: 12px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+table.readings td:last-child { text-align: right; }
+table.readings .sub { display: block; font-size: 14px; color: var(--ink-2); }
+.x { font: inherit; font-size: 14px; background: none; border: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 8px; }
+
+footer { margin-top: 48px; font-size: 16px; color: var(--ink-2); }
+footer p + p { margin-top: 8px; }
+
+/* Quiet entrance, first view only */
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity .4s ease-out, transform .4s ease-out; }
+.reveal.in { opacity: 1; transform: none; }
+.marker { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
+  .marker, .tip { transition: none; }
+}
+@media print {
+  nav.jump, .options, #log form, .btn-row { display: none !important; }
+  body { background: #fff; }
+  .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="options" id="options">
+  <div class="row">
+    <span>Style:</span>
+    <button data-pick="clear">A · Clear</button>
+    <button data-pick="warm">B · Warm</button>
+    <button data-pick="night">C · Night</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <p class="kicker">Dad, age 67 · GP results from March 2024, July 2025 and September 2026</p>
+    <h1>Your health at a glance</h1>
+  </header>
+
+  <nav class="jump" aria-label="Sections">
+    <div class="strip">
+      <a href="#bp">Blood pressure</a>
+      <a href="#log">Add a reading</a>
+      <a href="#weight">Weight</a>
+      <a href="#bloods">Blood tests</a>
+      <a href="#help">What would help</a>
+    </div>
+  </nav>
+
+  <!-- Summary -->
+  <section class="card hero reveal" id="summary">
+    <h2>The short version</h2>
+    <p class="muted" style="margin-top:8px">Your blood tests are in good shape. Almost every result in September 2026 is in the normal range. Two things are worth working on: <b style="color:var(--ink)">blood pressure</b> and <b style="color:var(--ink)">weight</b>.</p>
+    <div class="verdicts" id="verdicts"></div>
+  </section>
+
+  <!-- Blood pressure -->
+  <section id="bp">
+    <div class="section-head reveal">
+      <h2>Blood pressure</h2>
+      <p class="muted">Two numbers: the top one is the pressure when your heart beats, the bottom one is when it rests between beats.</p>
+    </div>
+    <div class="card reveal">
+      <div class="row1" style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div>
+          <p class="muted small" id="bp-latest-label">Latest reading</p>
+          <div class="bignum"><span class="n" id="bp-latest">–</span><span class="u">mmHg</span></div>
+        </div>
+        <span id="bp-latest-pill"></span>
+      </div>
+      <p style="margin-top:16px" id="bp-latest-text"></p>
+
+      <div class="chart" id="chart-sys"></div>
+      <div class="chart" id="chart-dia"></div>
+      <div class="legend" id="bp-legend" style="margin-top:8px"></div>
+
+      <div class="note small" style="margin-top:24px">
+        <b>How you compare.</b> Healthy is between 90/60 and 120/80. High is 140/90 or more at the surgery, or 135/85 or more at home (home readings run a bit lower). High blood pressure is very common at your age: about 6 in 10 people over 65 in England have it, and it is very treatable.
+      </div>
+    </div>
+
+    <div class="card note urgent reveal" style="margin-top:16px">
+      <h3>If a reading is 180/120 or higher</h3>
+      <p style="margin-top:8px">Sit quietly for 5 minutes and measure again. If it is still that high, ring your GP today, or 111 if they are closed.</p>
+      <p style="margin-top:8px"><b>Ring 999</b> if you also have chest pain, are short of breath, have weakness on one side, trouble speaking, blurred vision or a sudden bad headache.</p>
+    </div>
+  </section>
+
+  <!-- Log -->
+  <section id="log">
+    <div class="section-head reveal">
+      <h2>Add a reading</h2>
+      <p class="muted">Readings are saved on this phone. Tap “Send my readings” now and then so Tom can keep them safe and add them to the page.</p>
+    </div>
+    <div class="card reveal">
+      <form class="log" id="log-form" novalidate>
+        <label class="full">Date
+          <input type="date" name="date" required>
+        </label>
+        <label>Top number
+          <input type="number" name="sys" inputmode="numeric" min="70" max="260" placeholder="e.g. 138" required>
+        </label>
+        <label>Bottom number
+          <input type="number" name="dia" inputmode="numeric" min="40" max="160" placeholder="e.g. 86" required>
+        </label>
+        <label>Pulse <span class="muted" style="font-weight:400">(optional)</span>
+          <input type="number" name="pulse" inputmode="numeric" min="30" max="200" placeholder="e.g. 68">
+        </label>
+        <label>Weight, kg <span class="muted" style="font-weight:400">(optional)</span>
+          <input type="number" name="kg" inputmode="decimal" step="0.1" min="40" max="250" placeholder="e.g. 99.5">
+        </label>
+        <label class="full">Where
+          <select name="where">
+            <option value="home">At home</option>
+            <option value="gp">GP surgery</option>
+            <option value="pharmacy">Chemist</option>
+          </select>
+        </label>
+        <div class="full btn-row"><button class="btn" type="submit">Save reading</button></div>
+      </form>
+      <div class="note feedback small" id="log-feedback" role="status" style="margin-top:16px"></div>
+
+      <div id="avg" style="margin-top:24px"></div>
+      <table class="readings" id="readings"></table>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn ghost" type="button" id="share">Send my readings (WhatsApp)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weight -->
+  <section id="weight">
+    <div class="section-head reveal">
+      <h2>Weight</h2>
+      <p class="muted">Body mass index (BMI) compares your weight with your height.</p>
+    </div>
+    <div class="card reveal">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div>
+          <p class="muted small" id="w-label">Weight</p>
+          <div class="bignum"><span class="n" id="w-kg">–</span><span class="u">kg</span></div>
+        </div>
+        <span id="w-pill"></span>
+      </div>
+      <p style="margin-top:16px" id="w-text"></p>
+      <div class="range" id="bmi-bar"></div>
+      <div class="chart" id="chart-weight"></div>
+    </div>
+  </section>
+
+  <!-- Blood tests -->
+  <section id="bloods">
+    <div class="section-head reveal">
+      <h2>Blood tests</h2>
+      <p class="muted">The green band is the normal range printed on your results. The dot is your latest result. Tap a chart to see each year.</p>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <!-- Recommendations -->
+  <section id="help">
+    <div class="section-head reveal">
+      <h2>What would help</h2>
+      <p class="muted">In order of what will make the biggest difference. Based on NHS advice.</p>
+    </div>
+    <div class="card reveal">
+      <ol class="recs">
+        <li><div><b>Check your blood pressure at home for a week</b>
+          <span class="why">The only reading we have is from the surgery in July 2025, and readings there often come out higher. Use an upper-arm monitor (the British and Irish Hypertension Society keeps a list of tested ones, most around £20–£40). Sit for 5 minutes, feet flat, arm resting at chest height. Take 2 readings a minute apart, morning and evening, for 7 days, and add them here.</span></div></li>
+        <li><div><b>Book a blood pressure review with your GP</b>
+          <span class="why">Send Tom your week of readings and take them along. Good questions to ask: “What is my heart risk score?” and “Would tablets help?” Tablets are often offered for numbers like yours. They are common and work well, alongside the changes below.</span></div></li>
+        <li><div><b>Cut back on salt</b>
+          <span class="why">Aim for under 6g a day, about a teaspoon. Most of it is already in bread, bacon, ham, cheese, soups, sauces, crisps and ready meals. Leave the salt off the table and use pepper, herbs or lemon. This is one of the quickest ways to bring blood pressure down.</span></div></li>
+        <li><div><b>Lose a few kilos</b>
+          <span class="why">Each kilo lost takes roughly 1 point off blood pressure. A first goal of 5kg (from 101 to 96) is realistic and makes a real difference. It also helps the triglycerides.</span></div></li>
+        <li><div><b>Keep alcohol well under 14 units a week</b>
+          <span class="why">You were at 14 units in July 2025, which is the upper limit (about 6 pints of normal-strength beer or 6 medium glasses of wine). Cutting back lowers blood pressure, triglycerides and the gamma GT liver reading that has been creeping up. Have several drink-free days each week.</span></div></li>
+        <li><div><b>Move a bit more each day</b>
+          <span class="why">150 minutes a week of brisk activity, such as a 30-minute walk 5 days a week, plus something for strength twice a week (gardening, carrying shopping, standing up from a chair 10 times). Regular activity lowers blood pressure within weeks.</span></div></li>
+        <li><div><b>Eat for your heart</b>
+          <span class="why">Five portions of fruit and veg a day, oily fish (salmon, mackerel, sardines) twice a week, wholemeal bread and porridge. Fewer biscuits, cakes and sugary drinks helps bring triglycerides down.</span></div></li>
+      </ol>
+    </div>
+
+    <div class="card reveal" style="margin-top:16px">
+      <h3>What's going well</h3>
+      <ul class="good-list" style="margin-top:16px" id="good-list"></ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>This page puts your GP results into plain English. It does not replace your GP. Don't start, stop or change any medicine without talking to them.</p>
+    <p>Normal ranges are the lab's ranges printed on your results. Healthy targets: NHS. Typical figures for your age: Health Survey for England (BMI, blood pressure) and the National Kidney Foundation (kidney function).</p>
+    <p>Updated 17 December 2026.</p>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const H = window.HEALTH;
+  const $ = (s, el = document) => el.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- style options ---------- */
+  const optBar = $("#options");
+  const savedStyle = localStorage.getItem("dh-style") || "clear";
+  setStyle(savedStyle);
+  if (/options/.test(location.hash + location.search)) optBar.classList.add("on");
+  optBar.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b) { setStyle(b.dataset.pick); localStorage.setItem("dh-style", b.dataset.pick); renderAll(); } });
+  function setStyle(s) {
+    document.documentElement.dataset.style = s;
+    optBar.querySelectorAll("[data-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pick === s));
+    const bg = { clear: "#f4f5f7", warm: "#f3eee4", night: "#121212" }[s];
+    $('meta[name="theme-color"]').setAttribute("content", bg);
+  }
+
+  /* ---------- helpers ---------- */
+  const ICONS = {
+    good: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+    warn: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v5.5"/><circle cx="8" cy="12.3" r=".6" fill="currentColor"/></svg>',
+    serious: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5V3.5M4 7.5l4-4 4 4"/></svg>',
+    critical: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v6"/><circle cx="8" cy="12.5" r=".6" fill="currentColor"/></svg>'
+  };
+  const pill = (kind, text) => `<span class="pill ${kind}">${ICONS[kind]}${text}</span>`;
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const parseD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmtD = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const fmtShort = d => `${MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+  const num = v => (Math.round(v * 100) / 100).toString();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const chartW = w => Math.max(280, w.clientWidth || ($("#groups").clientWidth - 32) || 640);
+  function el(tag, attrs = {}, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+
+  /* ---------- blood pressure categories (NHS) ---------- */
+  function bpStatus(sys, dia, where) {
+    const home = where !== "gp";
+    const hs = home ? 135 : 140, hd = home ? 85 : 90;
+    if (sys >= 180 || dia >= 120) return { kind: "critical", label: "Very high", text: "This is very high. Follow the red box below." };
+    if (sys >= hs || dia >= hd) return { kind: "serious", label: "High", text: `This is high (${home ? "135/85 or more at home" : "140/90 or more at the surgery"}). Worth a GP review.` };
+    if (sys > 120 || dia > 80) return { kind: "warn", label: "Above ideal", text: "Not high, but a little above the healthy 120/80." };
+    if (sys < 90 || dia < 60) return { kind: "warn", label: "Low", text: "This is on the low side. Mention it to your GP if you feel dizzy or faint." };
+    return { kind: "good", label: "Healthy", text: "This is in the healthy range." };
+  }
+  const WHERE = { home: "home", gp: "GP surgery", pharmacy: "chemist", "GP surgery": "GP surgery" };
+
+  /* ---------- readings store ---------- */
+  const KEY = "dh-readings";
+  const loadLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const saveLocal = a => localStorage.setItem(KEY, JSON.stringify(a));
+  function allBP() {
+    const base = H.bp.map(r => ({ date: r.date, sys: r.sys, dia: r.dia, where: "gp", fixed: true }));
+    const extra = H.HOME_READINGS.map(r => ({ ...r, where: r.where || "home", fixed: true }));
+    const mine = loadLocal();
+    return [...base, ...extra, ...mine].filter(r => r.sys && r.dia).sort((a, b) => a.date.localeCompare(b.date) || (a.id || 0) - (b.id || 0));
+  }
+  function allWeights() {
+    const base = H.weight.map(w => ({ date: w.date, kg: w.kg }));
+    const extra = [...H.HOME_READINGS, ...loadLocal()].filter(r => r.kg).map(r => ({ date: r.date, kg: Number(r.kg) }));
+    return [...base, ...extra].sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  /* ---------- tooltip ---------- */
+  function tipFor(wrap) { let t = wrap.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; wrap.appendChild(t); } return t; }
+
+  /* ---------- trend chart (one y-axis; normal band; dashed limit lines) ---------- */
+  function trendChart(wrap, o) {
+    wrap.innerHTML = (o.title ? `<div class="title">${o.title}</div>` : "");
+    const W = chartW(wrap), Hh = o.height || 200, m = { l: 40, r: 64, t: 24, b: 28 };
+    const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": o.label || o.title || "chart" });
+    wrap.appendChild(svg);
+    const pts = o.points;
+    let t0 = Math.min(...pts.map(p => p.t)), t1 = Math.max(...pts.map(p => p.t));
+    const padT = Math.max((t1 - t0) * 0.08, 45 * 864e5);
+    t0 -= padT; t1 += padT;
+    const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
+    const Y = v => m.t + (1 - (v - o.yMin) / (o.yMax - o.yMin)) * (Hh - m.t - m.b);
+    const plotR = W - m.r;
+
+    // grid + y axis
+    const ax = el("g", { class: "axis" }, svg);
+    o.yTicks.forEach(v => {
+      el("line", { x1: m.l, x2: plotR, y1: Y(v), y2: Y(v), "stroke-width": 1 }, ax);
+      const tx = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, ax); tx.textContent = num(v);
+    });
+    // normal band
+    if (o.band) {
+      const yTop = Y(Math.min(o.band[1], o.yMax)), yBot = Y(Math.max(o.band[0], o.yMin));
+      el("rect", { x: m.l, y: yTop, width: plotR - m.l, height: Math.max(0, yBot - yTop), fill: css("--band") }, svg);
+      const bl = el("text", { x: plotR + 8, y: (yTop + yBot) / 2 + 4, fill: css("--band-ink"), "font-size": 14, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
+      bl.textContent = o.bandLabel || "Normal";
+    }
+    // limit lines
+    (o.lines || []).forEach(L => {
+      if (L.v < o.yMin || L.v > o.yMax) return;
+      el("line", { x1: m.l, x2: plotR, y1: Y(L.v), y2: Y(L.v), stroke: css("--ink-2"), "stroke-width": 1.5, "stroke-dasharray": "4 4" }, svg);
+      const lt = el("text", { x: plotR + 8, y: Y(L.v) + 4, fill: css("--ink-2"), "font-size": 14, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
+      lt.textContent = L.label;
+    });
+    // x ticks
+    const xt = o.xTicks || pts.map(p => p.t);
+    const seen = new Set();
+    xt.forEach(t => {
+      const lab = fmtShort(new Date(t)); if (seen.has(lab)) return; seen.add(lab);
+      const tx = el("text", { x: X(t), y: Hh - 6, "text-anchor": "middle" }, ax); tx.textContent = lab;
+    });
+    // line + markers
+    const s1 = css("--series-1"), surf = css("--card");
+    if (pts.length > 1) {
+      el("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(""), fill: "none", stroke: s1, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    }
+    pts.forEach(p => {
+      const cx = X(p.t), cy = Y(Math.max(o.yMin, Math.min(o.yMax, p.v)));
+      if (p.shape === "square") el("rect", { x: cx - 6, y: cy - 6, width: 12, height: 12, rx: 2, fill: s1, stroke: surf, "stroke-width": 2 }, svg);
+      else if (p.shape === "hollow") el("circle", { cx, cy, r: 5, fill: surf, stroke: s1, "stroke-width": 2.5 }, svg);
+      else el("circle", { cx, cy, r: 6, fill: s1, stroke: surf, "stroke-width": 2 }, svg);
+    });
+    // direct label on latest point only
+    const last = pts[pts.length - 1];
+    const lv = el("text", { x: X(last.t), y: Y(Math.min(o.yMax, last.v)) - 12, "text-anchor": "middle", fill: css("--ink"), "font-size": 15, "font-weight": 700, "font-family": "Atkinson Hyperlegible, sans-serif" }, svg);
+    lv.textContent = num(last.v);
+
+    // crosshair + tooltip
+    const cross = el("line", { y1: m.t, y2: Hh - m.b, stroke: css("--ink-2"), "stroke-width": 1, opacity: 0 }, svg);
+    const hit = el("rect", { x: m.l - 16, y: 0, width: plotR - m.l + 32, height: Hh, fill: "transparent", style: "cursor:crosshair" }, svg);
+    const tip = tipFor(wrap);
+    function show(evt) {
+      const r = svg.getBoundingClientRect(); const sx = (evt.clientX - r.left) / r.width * W;
+      let best = pts[0]; pts.forEach(p => { if (Math.abs(X(p.t) - sx) < Math.abs(X(best.t) - sx)) best = p; });
+      const px = X(best.t); cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("opacity", .5);
+      tip.innerHTML = `<b>${esc(best.tip || num(best.v) + " " + (o.unit || ""))}</b><br><span class="muted">${fmtD(new Date(best.t))}${best.sub ? " · " + esc(best.sub) : ""}</span>`;
+      tip.classList.add("on");
+      const wr = wrap.getBoundingClientRect(); const left = r.left - wr.left + px / W * r.width; const top = r.top - wr.top + Y(best.v) / Hh * r.height;
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(wr.width - tw, left - tw / 2)) + "px"; tip.style.top = (top - tip.offsetHeight - 14) + "px";
+    }
+    const hide = () => { tip.classList.remove("on"); cross.setAttribute("opacity", 0); };
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
+  }
+
+  /* ---------- range bar: where the latest value sits ---------- */
+  function rangeBar(wrap, o) {
+    const W = chartW(wrap), Hh = 64, m = { l: 12, r: 12 };
+    const X = v => m.l + (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min) * (W - m.l - m.r);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": o.label });
+    wrap.innerHTML = ""; wrap.appendChild(svg);
+    const y = 24, h = 12, f = "Atkinson Hyperlegible, sans-serif";
+    el("rect", { x: m.l, y, width: W - m.l - m.r, height: h, rx: 6, fill: css("--line") }, svg);
+    (o.zones || []).forEach(z => {
+      el("rect", { x: X(z.from) + 1, y, width: Math.max(0, X(z.to) - X(z.from) - 2), height: h, rx: 4, fill: z.fill }, svg);
+      if (z.label) { const t = el("text", { x: (X(z.from) + X(z.to)) / 2, y: y + h + 18, "text-anchor": "middle", fill: z.ink || css("--ink-2"), "font-size": 14, "font-family": f, "font-weight": z.bold ? 700 : 400 }, svg); t.textContent = z.label; }
+    });
+    (o.ticks || []).forEach(k => {
+      el("line", { x1: X(k.v), x2: X(k.v), y1: y - 6, y2: y + h + 2, stroke: css("--ink-2"), "stroke-width": 1.5 }, svg);
+      const t = el("text", { x: X(k.v), y: y - 10, "text-anchor": k.anchor || "middle", fill: css("--ink-2"), "font-size": 14, "font-family": f }, svg); t.textContent = k.label;
+    });
+    const g = el("g", { class: "marker", transform: `translate(${reduce ? X(o.value) : X(o.min)},0)` }, svg);
+    el("circle", { cx: 0, cy: y + h / 2, r: 9, fill: css("--series-1"), stroke: css("--card"), "stroke-width": 3 }, g);
+    requestAnimationFrame(() => requestAnimationFrame(() => g.setAttribute("transform", `translate(${X(o.value)},0)`)));
+  }
+
+  /* ---------- summary ---------- */
+  function renderSummary() {
+    const bp = allBP(); const last = bp[bp.length - 1]; const st = bpStatus(last.sys, last.dia, last.where);
+    const w = allWeights(); const kg = w[w.length - 1].kg; const bmi = kg / (H.heightM * H.heightM);
+    const latestTests = H.groups.flatMap(g => g.tests).filter(t => t.v[2] != null);
+    const flagged = latestTests.filter(t => testStatus(t, t.v[2]).kind !== "good");
+    const rows = [
+      { href: "#bp", t: "Blood pressure", s: `${last.sys}/${last.dia} · ${fmtD(parseD(last.date))}`, p: pill(st.kind, st.label) },
+      { href: "#weight", t: "Weight", s: `${num(kg)} kg · BMI ${bmi.toFixed(1)}`, p: bmi >= 30 ? pill("serious", "Above healthy") : bmi >= 25 ? pill("warn", "A bit above") : pill("good", "Healthy") },
+      { href: "#bloods", t: "Blood tests", s: `${latestTests.length - flagged.length} of ${latestTests.length} normal in Sep 2026`, p: flagged.length ? pill("warn", `${flagged.length} to watch`) : pill("good", "All normal") },
+      { href: "#help", t: "Alcohol", s: `${H.alcoholUnits} units a week (limit is 14)`, p: pill("warn", "At the limit") }
+    ];
+    $("#verdicts").innerHTML = rows.map(r => `<a class="verdict" href="${r.href}"><span><b>${r.t}</b><span class="muted small">${r.s}</span></span>${r.p}</a>`).join("");
+  }
+
+  /* ---------- BP section ---------- */
+  function renderBP() {
+    const bp = allBP(); const last = bp[bp.length - 1]; const st = bpStatus(last.sys, last.dia, last.where);
+    $("#bp-latest").textContent = `${last.sys}/${last.dia}`;
+    $("#bp-latest-label").textContent = `Latest reading · ${fmtD(parseD(last.date))} · ${WHERE[last.where] || last.where}`;
+    $("#bp-latest-pill").innerHTML = pill(st.kind, st.label);
+    const fixedOnly = bp.every(r => r.fixed) && bp.length === 1;
+    $("#bp-latest-text").textContent = st.text + (fixedOnly ? " This is the only reading on your results so far. Add home readings below to see how it is really doing." : "");
+    const mk = k => bp.map(r => ({ t: +parseD(r.date), v: r[k], shape: r.where === "gp" ? "square" : "hollow", tip: `${r.sys}/${r.dia} mmHg`, sub: WHERE[r.where] || r.where }));
+    const ts = bp.map(r => +parseD(r.date));
+    trendChart($("#chart-sys"), { title: "Top number", points: mk("sys"), yMin: 90, yMax: 190, yTicks: [100, 120, 140, 160, 180], band: [90, 120], bandLabel: "Healthy", lines: [{ v: 140, label: "High" }], unit: "mmHg", xTicks: ts, height: 190 });
+    trendChart($("#chart-dia"), { title: "Bottom number", points: mk("dia"), yMin: 50, yMax: 120, yTicks: [60, 80, 100, 120], band: [60, 80], bandLabel: "Healthy", lines: [{ v: 90, label: "High" }], unit: "mmHg", xTicks: ts, height: 170 });
+    const hasHome = bp.some(r => r.where !== "gp"), hasGP = bp.some(r => r.where === "gp");
+    $("#bp-legend").innerHTML = (hasGP ? `<span><i></i>At the surgery</span>` : "") + (hasHome ? `<span><i class="circle"></i>At home</span>` : "") + `<span>Dashed line: high (at the surgery)</span>`;
+  }
+
+  /* ---------- log ---------- */
+  const form = $("#log-form");
+  form.date.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const fb = $("#log-feedback");
+    const sys = +form.sys.value, dia = +form.dia.value, pulse = form.pulse.value ? +form.pulse.value : null, kg = form.kg.value ? +form.kg.value : null;
+    let err = "";
+    if (!form.date.value) err = "Please add the date.";
+    else if (!(sys >= 70 && sys <= 260)) err = "The top number should be between 70 and 260.";
+    else if (!(dia >= 40 && dia <= 160)) err = "The bottom number should be between 40 and 160.";
+    else if (dia >= sys) err = "The top number should be bigger than the bottom number. Check they're the right way round.";
+    else if (kg != null && !(kg >= 40 && kg <= 250)) err = "Weight should be in kilograms, between 40 and 250.";
+    if (err) { fb.innerHTML = `<b>${err}</b>`; fb.classList.add("on"); return; }
+    const r = { id: Date.now(), date: form.date.value, sys, dia, where: form.where.value };
+    if (pulse) r.pulse = pulse; if (kg) r.kg = kg;
+    const a = loadLocal(); a.push(r); saveLocal(a);
+    const st = bpStatus(sys, dia, r.where);
+    fb.innerHTML = `${pill(st.kind, st.label)}<p style="margin-top:8px">Saved ${sys}/${dia}. ${st.text}</p>`;
+    fb.classList.add("on");
+    form.sys.value = form.dia.value = form.pulse.value = form.kg.value = "";
+    renderAll(false);
+  });
+  function renderLog() {
+    const mine = loadLocal().slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    const tbl = $("#readings");
+    if (!mine.length) { tbl.innerHTML = `<tr><td class="muted">No home readings yet. Your first one will appear here.</td></tr>`; $("#avg").innerHTML = ""; $("#share").hidden = true; return; }
+    $("#share").hidden = false;
+    tbl.innerHTML = mine.slice(0, 30).map(r => { const st = bpStatus(r.sys, r.dia, r.where); return `<tr><td><b>${r.sys}/${r.dia}</b><span class="sub">${fmtD(parseD(r.date))} · ${WHERE[r.where]}${r.pulse ? " · pulse " + r.pulse : ""}${r.kg ? " · " + r.kg + " kg" : ""}</span></td><td>${pill(st.kind, st.label)}<br><button class="x" data-del="${r.id}">Remove</button></td></tr>`; }).join("");
+    const home = mine.filter(r => r.where === "home" && (Date.now() - parseD(r.date)) < 8 * 864e5);
+    if (home.length >= 2) {
+      const as = Math.round(home.reduce((s, r) => s + r.sys, 0) / home.length), ad = Math.round(home.reduce((s, r) => s + r.dia, 0) / home.length);
+      const st = bpStatus(as, ad, "home");
+      $("#avg").innerHTML = `<p class="muted small">Your home average, last 7 days (${home.length} readings)</p><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px"><span class="val" style="font-family:var(--head-font);font-size:32px;font-weight:700">${as}/${ad}</span>${pill(st.kind, st.label)}</div>`;
+    } else $("#avg").innerHTML = "";
+  }
+  $("#readings").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; saveLocal(loadLocal().filter(r => String(r.id) !== b.dataset.del)); renderAll(false); });
+  $("#share").addEventListener("click", async () => {
+    const mine = loadLocal().slice().sort((a, b) => a.date.localeCompare(b.date));
+    const text = "My blood pressure readings:\n" + mine.map(r => `${fmtD(parseD(r.date))}: ${r.sys}/${r.dia} (${WHERE[r.where]})${r.pulse ? ", pulse " + r.pulse : ""}${r.kg ? ", " + r.kg + " kg" : ""}`).join("\n");
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    location.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  });
+
+  /* ---------- weight ---------- */
+  function renderWeight() {
+    const w = allWeights(); const last = w[w.length - 1]; const h2 = H.heightM * H.heightM; const bmi = last.kg / h2;
+    $("#w-kg").textContent = num(last.kg);
+    $("#w-label").textContent = `Weight · ${fmtD(parseD(last.date))}`;
+    $("#w-pill").innerHTML = bmi >= 30 ? pill("serious", `BMI ${bmi.toFixed(1)}`) : bmi >= 25 ? pill("warn", `BMI ${bmi.toFixed(1)}`) : pill("good", `BMI ${bmi.toFixed(1)}`);
+    const lo = Math.round(18.5 * h2), hi = Math.round(24.9 * h2);
+    $("#w-text").textContent = `A healthy weight for your height is about ${lo} to ${hi} kg. Your GP noted an ideal weight of ${H.gpIdealWeight} kg. The average man aged 65 to 74 in England has a BMI of about 29, so you are a little above most men your age.`;
+    const band = css("--band");
+    rangeBar($("#bmi-bar"), {
+      label: `BMI ${bmi.toFixed(1)}`, min: 16, max: 40, value: bmi,
+      zones: [
+        { from: 18.5, to: 25, fill: band, label: "Healthy", ink: css("--band-ink"), bold: true },
+        { from: 25, to: 30, fill: "rgb(251 179 21 / .25)", label: "Overweight" },
+        { from: 30, to: 40, fill: "rgb(241 138 89 / .25)", label: "Obese" }
+      ],
+      ticks: [{ v: 28.9, label: "Average man 65–74", anchor: "end" }, { v: bmi, label: `You ${bmi.toFixed(1)}`, anchor: "start" }]
+    });
+    if (w.length > 1) trendChart($("#chart-weight"), { title: "Weight over time", points: w.map(x => ({ t: +parseD(x.date), v: x.kg, tip: `${num(x.kg)} kg` })), yMin: Math.min(lo - 2, ...w.map(x => x.kg)) , yMax: Math.max(...w.map(x => x.kg)) + 4, yTicks: niceTicks(Math.min(lo - 2, ...w.map(x => x.kg)), Math.max(...w.map(x => x.kg)) + 4), band: [lo, hi], bandLabel: "Healthy", unit: "kg" });
+    else $("#chart-weight").innerHTML = `<p class="muted small" style="margin-top:8px">Add your weight with a blood pressure reading and a weight chart will appear here.</p>`;
+  }
+
+  /* ---------- blood tests ---------- */
+  function testStatus(t, v) {
+    if (t.hi != null && v > t.hi) return { kind: "warn", label: "A little high" };
+    if (t.lo != null && v < t.lo) return { kind: "warn", label: "A little low" };
+    return { kind: "good", label: "Normal" };
+  }
+  function niceTicks(a, b) { const span = b - a; const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100].find(s => span / s <= 5) || 100; const out = []; for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(Math.round(v * 100) / 100); return out; }
+  const CHART = new Set(["Total cholesterol", "“Bad” (non-HDL) cholesterol", "Triglycerides", "HbA1c (diabetes check)", "Kidney function (eGFR)", "Gamma GT", "PSA", "Haemoglobin"]);
+  function renderTests() {
+    const dates = H.dates.map(d => +parseD(d));
+    const box = $("#groups"); box.innerHTML = "";
+    H.groups.forEach(g => {
+      const card = document.createElement("div"); card.className = "card reveal in"; if (box.children.length) card.style.marginTop = "16px";
+      const main = g.tests.filter(t => !t.more), more = g.tests.filter(t => t.more);
+      const allOk = g.tests.every(t => { const lv = [...t.v].reverse().find(x => x != null); return testStatus(t, lv).kind === "good"; });
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><h3 style="font-size:20px">${g.title}</h3>${allOk ? pill("good", "All normal") : pill("warn", "One to watch")}</div><p class="muted small" style="margin-top:8px">${g.intro}</p>`;
+      const list = document.createElement("div"); list.style.marginTop = "8px"; card.appendChild(list);
+      main.forEach(t => list.appendChild(testRow(t, dates)));
+      if (more.length) {
+        const d = document.createElement("details"); d.className = "more";
+        d.innerHTML = `<summary>${more.length} more blood count results, all normal</summary>`;
+        more.forEach(t => d.appendChild(testRow(t, dates)));
+        card.appendChild(d);
+      }
+      box.appendChild(card);
+    });
+  }
+  function testRow(t, dates) {
+    const idx = t.v.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
+    const li = idx[idx.length - 1], latest = t.v[li];
+    const st = testStatus(t, latest);
+    const row = document.createElement("div"); row.className = "test";
+    const range = t.rangeText || (t.lo != null && t.hi != null ? `Normal: ${num(t.lo)} to ${num(t.hi)}` : "");
+    const hist = idx.length > 1 ? `<div class="history">${idx.map((i, k) => `<span>${fmtShort(new Date(dates[i]))}: ${k === idx.length - 1 ? `<b>${num(t.v[i])}</b>` : num(t.v[i])}</span>`).join('<span aria-hidden="true">→</span>')}</div>` : `<div class="history"><span>${fmtD(new Date(dates[li]))}</span></div>`;
+    row.innerHTML = `<div class="row1"><div><b>${t.name}</b>${t.what ? `<p class="muted small" style="margin-top:4px">${t.what}</p>` : ""}</div><div style="text-align:right;flex:none"><div class="val">${num(latest)}<small>${t.unit}</small></div>${pill(st.kind, st.label)}</div></div>${hist}${range ? `<p class="small muted" style="margin-top:4px">${range}</p>` : ""}${t.gpNote ? `<p class="small" style="margin-top:4px">${t.gpNote}</p>` : ""}`;
+    // scale
+    const vals = idx.map(i => t.v[i]);
+    const lo0 = t.lo != null ? t.lo : 0;
+    const hi0 = t.hi != null ? t.hi : Math.max(...vals) * 1.4;
+    const span = hi0 - lo0 || 1;
+    let min = t.lo != null ? Math.max(0, lo0 - span * 0.3) : 0;
+    let max = Math.max(hi0 + span * (t.hi != null ? 0.35 : 0), Math.max(...vals) * 1.1);
+    if (t.hi == null) max = hi0;
+    const bandTop = t.hi != null ? t.hi : max, bandBot = t.lo != null ? t.lo : min;
+    if (CHART.has(t.name) && idx.length > 1) {
+      const c = document.createElement("div"); c.className = "chart"; row.appendChild(c);
+      requestAnimationFrame(() => trendChart(c, { label: t.name, points: idx.map(i => ({ t: dates[i], v: t.v[i], tip: `${num(t.v[i])} ${t.unit}` })), yMin: min, yMax: max, yTicks: niceTicks(min, max), band: [bandBot, bandTop], bandLabel: "Normal", xTicks: idx.map(i => dates[i]), unit: t.unit, height: 160 }));
+    } else {
+      const r = document.createElement("div"); r.className = "range"; row.appendChild(r);
+      const ticks = []; if (t.lo != null) ticks.push({ v: t.lo, label: num(t.lo) }); if (t.hi != null) ticks.push({ v: t.hi, label: num(t.hi) });
+      if (t.typical) ticks.push({ v: t.typical, label: "Typical" });
+      requestAnimationFrame(() => rangeBar(r, { label: `${t.name} ${latest}`, min, max, value: latest, zones: [{ from: bandBot, to: bandTop, fill: css("--band"), label: "Normal", ink: css("--band-ink"), bold: true }], ticks }));
+    }
+    return row;
+  }
+
+  /* ---------- going well ---------- */
+  function renderGood() {
+    const items = [
+      "Blood sugar (HbA1c 34) is well inside the normal range. No sign of diabetes.",
+      "Kidney function (85) is right on the average for your age.",
+      "Liver tests are all normal.",
+      "Prostate (PSA 0.7) is well below the limit.",
+      "Thyroid and blood count are all normal. No sign of anaemia.",
+      `Bowel cancer screening in July 2025 came back normal.`,
+      "“Good” cholesterol is healthy and “bad” cholesterol is under the NHS target."
+    ];
+    $("#good-list").innerHTML = items.map(t => `<li>${ICONS.good}<span>${t}</span></li>`).join("");
+  }
+
+  function renderAll() { renderSummary(); renderBP(); renderLog(); renderWeight(); renderTests(); renderGood(); }
+  renderAll();
+
+  /* quiet entrance */
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" }) : null;
+  document.querySelectorAll(".reveal:not(.in)").forEach((n, i) => io ? io.observe(n) : n.classList.add("in"));
+  let rt, lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { renderBP(); renderWeight(); renderTests(); }, 200); });
+})();
+</script>
+</body>
+</html>
