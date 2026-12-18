@@ -17,6 +17,22 @@ window.HEALTH = {
   alcoholUnits: 14,       // units a week, July 2025
   bowelScreen: { date: "2025-07-07", result: "Normal, no action needed" },
 
+  // Medicines, from photos of the boxes Dad sent on 17 Dec 2026 (pharmacy labels dated 14 Dec 2026).
+  // Wording on what each does and side effects follows the NHS medicines pages.
+  medsDate: "2026-12-14",
+  meds: [
+    { name: "Felodipine", brand: "Neofel XL", dose: "5 mg", form: "Slow-release tablet",
+      when: "One each morning",
+      how: "Swallow it whole. Don't crush or chew it. Take it on an empty stomach or with a light meal.",
+      what: "Widens the blood vessels so blood flows through more easily, which lowers blood pressure.",
+      watch: "Avoid grapefruit and grapefruit juice. It can make felodipine too strong." },
+    { name: "Ramipril", dose: "2.5 mg", form: "Capsule",
+      when: "One each day",
+      how: "Take it at about the same time each day.",
+      what: "Relaxes and widens the blood vessels, which lowers blood pressure and takes strain off the heart.",
+      watch: "Don't use salt swaps such as LoSalt. They contain potassium, which can build up with ramipril." }
+  ],
+
   // Readings added later (by Tom, from what Dad sends). Same shape as the log:
   // { date: "2026-12-20", sys: 145, dia: 92, pulse: 70, kg: 100 }
   // Sent on WhatsApp, 17 Dec 2026 (home monitor). Kept in the order taken each day.

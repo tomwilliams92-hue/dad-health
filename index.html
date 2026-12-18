@@ -256,6 +256,23 @@ ol.recs li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding:
 ol.recs li:first-child { border-top: 0; padding-top: 0; }
 ol.recs li:last-child { padding-bottom: 0; }
 ol.recs .why { display: block; margin-top: 4px; font-size: 16px; color: var(--ink-2); }
+.med-name { font-family: var(--head-font); font-size: 28px; font-weight: 700; line-height: 1.15; }
+.med-dose { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.med-dose .n { font-family: var(--head-font); font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.med-dose .u { font-size: 18px; color: var(--ink-2); }
+.med-tips { display: grid; gap: 12px; margin: 16px 0 0; padding-left: 20px; }
+#meds .med-tips, #meds-since p { max-width: 68ch; }
+.med-foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.med-card { display: flex; flex-direction: column; }
+.med-card .warnbox { margin-top: auto; }
+.med-card .spacer { flex: 0 0 16px; }
+.warnbox { border-radius: 8px; padding: 12px 16px; background: rgb(251 179 21 / .14); border-left: 4px solid var(--warn); }
+.med-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+@media (max-width: 480px) { .med-cmp { grid-template-columns: 1fr; } }
+.med-cmp > div { border-radius: 8px; padding: 16px 16px 16px; border: 1px solid var(--line); }
+.med-cmp .lab { display: block; font-size: 18px; font-weight: 700; }
+.med-cmp .v { display: block; font-family: var(--head-font); font-size: 32px; font-weight: 700; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.med-cmp .pill { margin-top: 8px; }
 .good-list { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
 .good-list li { display: flex; gap: 8px; align-items: flex-start; }
 .good-list svg { width: 20px; height: 20px; flex: none; margin-top: 4px; color: var(--good-ink); }
@@ -340,6 +357,7 @@ footer p + p { margin-top: 8px; }
     <div class="strip">
       <a href="#summary">Summary</a>
       <a href="#bp">Blood pressure</a>
+      <a href="#meds">Medicines</a>
       <a href="#hr">Heart rate</a>
       <a href="#log">Add a reading</a>
       <a href="#weight">Weight</a>
@@ -418,6 +436,32 @@ footer p + p { margin-top: 8px; }
     </div>
   </section>
 
+  <!-- 2a Medicines -->
+  <section class="sec" id="meds">
+    <div class="sec-head reveal">
+      <h2>Your medicines</h2>
+      <p id="meds-intro"></p>
+    </div>
+    <div class="grid g2 stretch" id="med-cards"></div>
+    <div class="grid mt-24">
+      <div class="card reveal">
+        <div class="card-head"><div><h3>Your readings and the tablets</h3><p class="card-sub" id="meds-since-sub"></p></div></div>
+        <div id="meds-since"></div>
+      </div>
+      <div class="card reveal">
+        <div class="card-head"><h3>Good to know</h3></div>
+        <ul class="med-tips">
+          <li>Keep taking them every day, even when your readings look good. The good readings are partly down to the tablets.</li>
+          <li>Don't stop or change them without talking to your GP first.</li>
+          <li>Feeling dizzy or light-headed, mostly when you stand up, is common in the first few days. Get up slowly. Tell your GP or pharmacist if it carries on.</li>
+          <li>Also tell them about swollen ankles, a flushed face or headaches that don't settle, or a dry, tickly cough that won't go away.</li>
+          <li>Alcohol can add to the dizziness, which is one more reason to keep it low.</li>
+        </ul>
+        <p class="med-foot">Any questions about these, your local pharmacist can help without an appointment.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- 2b Heart rate -->
   <section class="sec" id="hr">
     <div class="sec-head reveal">
@@ -446,7 +490,7 @@ footer p + p { margin-top: 8px; }
         </ol>
       </div>
     </div>
-    <p class="note small mt-16 reveal"><b>On blood pressure tablets?</b> Some slow the pulse, so the numbers above will read low. These usually have names ending in “-olol”, such as bisoprolol. If you take one, go by how hard it feels and the talk test instead, and ask your GP or practice nurse what range suits you.</p>
+    <p class="note small mt-16 reveal"><b>On blood pressure tablets?</b> Some slow the pulse, so the numbers above will read low. These usually have names ending in “-olol”, such as bisoprolol. Your current tablets, felodipine and ramipril, are not this type. If you are ever given one, go by how hard it feels and the talk test instead, and ask your GP or practice nurse what range suits you.</p>
   </section>
 
   <!-- 3 Log -->
@@ -564,7 +608,7 @@ footer p + p { margin-top: 8px; }
       </div>
       <div class="card first reveal">
         <div class="rec-head"><span class="num">2</span><h3>Book a blood pressure review with your GP</h3></div>
-        <p class="mt-16 small muted">Send Tom your week of readings and take them along. Good questions to ask: “What is my heart risk score?” and “Would tablets help?” Tablets are often offered for numbers like yours. They are common and work well, alongside the changes below.</p>
+        <p class="mt-16 small muted">Send Tom your week of readings and take them along. Good questions to ask: “What is my heart risk score?” and “Are my tablets at the right dose?” The tablets work best alongside the changes below. <a href="#meds">See your medicines</a>.</p>
       </div>
     </div>
 
@@ -573,7 +617,7 @@ footer p + p { margin-top: 8px; }
       <div class="card reveal">
         <ol class="recs">
           <li><span class="num">3</span><div><b>Cut back on salt</b>
-            <span class="why">Aim for under 6g a day, about a teaspoon. Most of it is already in bread, bacon, ham, cheese, soups, sauces, crisps and ready meals. Leave the salt off the table and use pepper, herbs or lemon. This is one of the quickest ways to bring blood pressure down.</span></div></li>
+            <span class="why">Aim for under 6g a day, about a teaspoon. Most of it is already in bread, bacon, ham, cheese, soups, sauces, crisps and ready meals. Leave the salt off the table and use pepper, herbs or lemon. Skip salt swaps like LoSalt, as they don't mix with ramipril. This is one of the quickest ways to bring blood pressure down.</span></div></li>
           <li><span class="num">4</span><div><b>Lose a few kilos</b>
             <span class="why">Each kilo lost takes roughly 1 point off blood pressure. A first goal of 5kg (from 101 to 96) is realistic and makes a real difference. It also helps the triglycerides.</span></div></li>
           <li><span class="num">5</span><div><b>Keep alcohol well under 14 units a week</b>
@@ -1273,6 +1317,39 @@ footer p + p { margin-top: 8px; }
   }
 
   /* ---------- going well ---------- */
+  /* ---------- medicines ---------- */
+  function renderMeds() {
+    if (!H.meds || !H.meds.length) { $("#meds").hidden = true; return; }
+    const md = H.medsDate, mdD = parseD(md);
+    $("#meds-intro").textContent = `From the boxes you sent, dated ${fmtD(mdD)}. Both are for blood pressure. Always go by the pharmacy label if it says something different.`;
+    $("#med-cards").innerHTML = H.meds.map(m => {
+      const [n, u] = m.dose.split(" ");
+      return `<div class="card med-card reveal in"><div class="med-name">${m.name}</div><p class="card-sub">${m.form}${m.brand ? ` (the box says ${m.brand})` : ""}</p>
+        <div class="med-dose"><span class="n">${n}</span><span class="u">${u}</span></div>
+        <p class="mt-16"><b>${m.when}.</b> ${m.how}</p>
+        <p class="mt-16"><b>What it does:</b> ${m.what}</p>
+        <div class="spacer"></div>
+        <p class="warnbox"><b>Watch out:</b> ${m.watch}</p></div>`;
+    }).join("");
+    // Readings before and after the label date, as plain averages. No claim about cause.
+    const bp = allBP().filter(r => r.where !== "gp");
+    const before = bp.filter(r => r.date < md), after = bp.filter(r => r.date > md);
+    const avg = a => ({ sys: Math.round(a.reduce((t, r) => t + r.sys, 0) / a.length), dia: Math.round(a.reduce((t, r) => t + r.dia, 0) / a.length) });
+    const days = a => [...new Set(a.map(r => fmtShort2(r.date)))];
+    const span = a => { const d = days(a); return d.length > 1 ? `${d[0]} to ${d[d.length - 1]}` : d[0]; };
+    if (before.length && after.length) {
+      const b = avg(before), a = avg(after), sb = bpStatus(b.sys, b.dia, "home"), sa = bpStatus(a.sys, a.dia, "home");
+      $("#meds-since-sub").textContent = "Average of your home readings either side of the label date.";
+      $("#meds-since").innerHTML = `<div class="med-cmp">
+        <div><span class="lab">Before, ${span(before)}</span><span class="v">${b.sys}/${b.dia}</span>${pill(sb.kind, sb.label)}</div>
+        <div><span class="lab">Since, ${span(after)}</span><span class="v">${a.sys}/${a.dia}</span>${pill(sa.kind, sa.label)}</div></div>
+        <p class="mt-16">${a.sys < b.sys ? `Down by ${b.sys - a.sys} on the top number and ${b.dia - a.dia} on the bottom.` : "Not lower yet."} Keep taking readings so your GP can see whether the dose is right for you.</p>`;
+    } else {
+      $("#meds-since-sub").textContent = "";
+      $("#meds-since").innerHTML = `<p class="mt-16">Keep adding home readings. Your GP will use them to check the dose is right for you.</p>`;
+    }
+  }
+
   function renderGood() {
     const items = [
       "Blood sugar (HbA1c 34) is well inside the normal range. No sign of diabetes.",
@@ -1312,7 +1389,7 @@ footer p + p { margin-top: 8px; }
     b.replaceWith(f);
   });
 
-  function renderAll() { renderSummary(); renderBP(); renderHR(); renderLog(); renderWeight(); renderTests(); renderGood(); }
+  function renderAll() { renderSummary(); renderBP(); renderHR(); renderLog(); renderWeight(); renderMeds(); renderTests(); renderGood(); }
   document.querySelectorAll(".tips li").forEach(li => li.insertAdjacentHTML("afterbegin", ICONS.good));
   renderAll(); renderVideos();
 
