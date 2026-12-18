@@ -188,6 +188,9 @@ details#bp-time .legend { margin-top: 0; }
 .wquick .btn { flex: none; }
 .wquick-fb { margin-top: 8px; font-size: 16px; }
 .wquick-fb button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0 4px; text-decoration: underline; cursor: pointer; min-height: 44px; }
+#bp-legend span { display: inline-flex; align-items: center; }
+#bp-legend svg.key { width: 28px; flex: none; margin-right: 8px; vertical-align: middle; }
+@media (max-width: 479px) { #bp-legend { display: grid; gap: 8px; } }
 .legend { display: flex; gap: 16px; font-size: 16px; color: var(--ink-2); margin-top: 8px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: 0; background: var(--series-1); }
 .legend i.circle { border-radius: 50%; background: transparent; border: 2px solid var(--series-1); }
@@ -199,6 +202,7 @@ details#bp-time .legend { margin-top: 0; }
 .ladder .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 #bp-ladder .top .nums { flex-basis: 100%; }
 .ladder .nums { font-weight: 700; font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
 .ladder .what { font-size: 16px; color: var(--ink-2); }
 .you-tag { font-size: 15px; font-weight: 700; line-height: 1.6; background: var(--ink); color: var(--card); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
 .ladder .l-good { --c: var(--good); --t: rgb(10 172 35 / .08); }
@@ -240,14 +244,20 @@ details#bp-time .legend { margin-top: 0; }
 .test .meta b { color: var(--ink); }
 .history { display: flex; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .history span { white-space: nowrap; }
+.history { column-gap: 16px; row-gap: 4px; }
+.history .h-l { color: var(--ink); font-weight: 700; min-width: 68px; }
 .test .gp { color: var(--ink); }
 .test .viz .chart, .test .viz .range { margin-top: 0; }
 @media (min-width: 900px) {
   .test { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; }
 }
 details.more { border-top: 1px solid var(--line); }
-details.more summary { cursor: pointer; color: var(--accent); font-weight: 700; min-height: 52px; display: flex; align-items: center; padding-top: 4px; }
-details.more[open] summary { margin-bottom: 0; }
+details.more { padding-top: 16px; }
+details.more summary { cursor: pointer; color: var(--accent); font-weight: 700; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 16px; border: 2px solid var(--accent); border-radius: 12px; list-style: none; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: "▾"; margin-left: 8px; }
+details.more[open] summary::after { content: "▴"; }
+details.more[open] summary { margin-bottom: 16px; }
 
 /* Recommendations */
 .rec-head { display: flex; gap: 12px; align-items: center; }
@@ -299,7 +309,7 @@ ol.recs .why { display: block; margin-top: 4px; font-size: 16px; color: var(--in
 
 /* Form */
 form.log { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 24px; }
-form.log label { display: grid; gap: 8px; font-weight: 700; font-size: 16px; }
+form.log label { display: grid; gap: 8px; font-weight: 700; font-size: 16px; grid-template-rows: 1fr auto; align-items: end; }
 form.log .full { grid-column: 1 / -1; }
 form.log .btn { width: 100%; }
 form.log input, form.log select { font: inherit; font-size: 20px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 52px; width: 100%; }
@@ -416,7 +426,7 @@ footer p + p { margin-top: 8px; }
           </div>
         </div>
         <details class="more mt-24" id="bp-time">
-          <summary>Show your readings day by day</summary>
+          <summary>Show each day's readings</summary>
           <div class="legend" id="bp-time-legend"></div>
           <div class="chart" id="chart-bp-time"></div>
           <p class="small muted mt-8" id="bp-older" hidden></p>
@@ -428,8 +438,8 @@ footer p + p { margin-top: 8px; }
           <ol class="ladder" id="bp-ladder">
             <li class="l-good" data-z="good"><div class="top"><span class="pill good"></span><span class="nums">90/60 to 120/80</span></div><span class="what">Where you want to be.</span></li>
             <li class="l-warn" data-z="warn"><div class="top"><span class="pill warn"></span><span class="nums">Over 120/80</span></div><span class="what">Above 120/80 but under the high line. Not high yet. A good time to make changes.</span></li>
-            <li class="l-serious" data-z="high1"><div class="top"><span class="pill serious"></span><span class="nums">Home 135/85 · Surgery 140/90</span></div><span class="what">High (stage 1). Your GP will look at your overall heart risk. Daily changes first, and tablets may be offered.</span></li>
-            <li class="l-serious2" data-z="high2"><div class="top"><span class="pill serious"></span><span class="nums">Home 150/95 · Surgery 160/100</span></div><span class="what">High (stage 2). GPs usually suggest tablets as well as daily changes.</span></li>
+            <li class="l-serious" data-z="high1"><div class="top"><span class="pill serious"></span><span class="nums"><span class="nw">Home 135/85,</span> <span class="nw">Surgery 140/90</span></span></div><span class="what">High (stage 1). Your GP will look at your overall heart risk. Daily changes first, and tablets may be offered.</span></li>
+            <li class="l-serious2" data-z="high2"><div class="top"><span class="pill serious"></span><span class="nums"><span class="nw">Home 150/95,</span> <span class="nw">Surgery 160/100</span></span></div><span class="what">High (stage 2). GPs usually suggest tablets as well as daily changes.</span></li>
             <li class="l-critical" data-z="critical"><div class="top"><span class="pill critical"></span><span class="nums">180/120 or more</span></div><span class="what">Very high. Follow the red box below.</span></li>
           </ol>
           <p class="small muted mt-16">Only one number needs to be over a line to count. Under 90/60 is low: mention it to your GP if you feel dizzy or faint.</p>
@@ -530,7 +540,7 @@ footer p + p { margin-top: 8px; }
           <label><span>Pulse <span class="muted" style="font-weight:400">(optional)</span></span>
             <input type="number" name="pulse" inputmode="numeric" min="30" max="200" placeholder="e.g. 68">
           </label>
-          <label><span>Weight, kg <span class="muted" style="font-weight:400">(optional)</span></span>
+          <label><span>Weight (kg) <span class="muted" style="font-weight:400">(optional)</span></span>
             <input type="number" name="kg" inputmode="decimal" step="0.1" min="40" max="250" placeholder="e.g. 99.5">
           </label>
           <label class="full">Where
@@ -868,7 +878,7 @@ footer p + p { margin-top: 8px; }
       el("line", { x1: m.l, x2: plotR, y1: Y(v), y2: Y(v), "stroke-width": 1 }, ax);
       el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, ax).textContent = v;
     }
-    const lab = (y, txt, bold, fill) => { const t = el("text", { x: plotR + 8, y: y + 5, fill, "font-size": 15, "font-weight": bold ? 700 : 400, "font-family": F }, svg); t.textContent = txt; };
+    const labs = [], lab = (y, txt, bold, fill) => labs.push({ y, txt, bold, fill });
     // each green band is the healthy range for ONE of the numbers, so say which
     [[90, 120, "for top"], [60, 80, "for bottom"]].forEach(([a, b, w]) => {
       el("rect", { x: m.l, y: Y(b), width: plotR - m.l, height: Y(a) - Y(b), fill: css("--band") }, svg);
@@ -889,6 +899,9 @@ footer p + p { margin-top: 8px; }
       if (seen.has(label) || x - hw < lastR + 8) return; seen.add(label); lastR = x + hw;
       el("text", { x, y: Hh - 6, "text-anchor": "middle" }, ax).textContent = label;
     });
+    // right-hand labels: keep at least 17px apart so none touch
+    labs.sort((a, b) => a.y - b.y).forEach((l, i) => { if (i && l.y < labs[i - 1].y + 17) l.y = labs[i - 1].y + 17; });
+    labs.forEach(l => { const t = el("text", { x: plotR + 6, y: l.y + 5, fill: l.fill, "font-size": W < 480 ? 14 : 15, "font-weight": l.bold ? 700 : 400, "font-family": F }, svg); t.textContent = l.txt; });
     const s1 = css("--series-1"), s2 = css("--series-2"), surf = css("--card"), ink2 = css("--ink-2");
     // a faint stem joins each reading's two numbers
     rs.forEach(r => el("line", { x1: X(r.t), x2: X(r.t), y1: Y(r.sys), y2: Y(r.dia), stroke: ink2, "stroke-width": 2, opacity: .22 }, svg));
@@ -937,7 +950,7 @@ footer p + p { margin-top: 8px; }
     const m = { l: 44, r: 12, t: 36, b: 52 }, F = "Atkinson Hyperlegible, sans-serif";
     const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Blood pressure chart with your readings on the coloured ranges" });
     wrap.appendChild(svg);
-    const x0 = 40, x1 = 130, y0 = 70, y1 = Math.max(200, Math.ceil((Math.max(0, ...rs.map(r => r.sys)) + 16) / 10) * 10);
+    const x0 = 40, x1 = Math.max(130, Math.ceil((Math.max(0, ...rs.map(r => r.dia)) + 12) / 10) * 10), y0 = 70, y1 = Math.max(200, Math.ceil((Math.max(0, ...rs.map(r => r.sys)) + 16) / 10) * 10);
     const X = v => m.l + (Math.max(x0, Math.min(x1, v)) - x0) / (x1 - x0) * (W - m.l - m.r);
     const Y = v => m.t + (1 - (Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0)) * (Hh - m.t - m.b);
     const surf = css("--card"), zink = css("--z-ink"), grid = css("--z-grid");
@@ -968,17 +981,40 @@ footer p + p { margin-top: 8px; }
     const ttl = (x, y, t, anchor) => { const n = el("text", { x, y, "text-anchor": anchor, fill: css("--ink"), "font-size": 16, "font-weight": 700, "font-family": F }, svg); n.textContent = t; };
     ttl(0, 20, "↑ Top number", "start");
     ttl(W - m.r, Hh - 4, "Bottom number →", "end");
-    // block names, big and bold, in the top-left corner of each block
+    // where every dot goes, worked out first so the block names can keep clear of them
     const taken = [];
     const meets = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
-    const fs = narrow ? 17 : 20;
-    B.forEach(b => {
-      const n = el("text", { x: X(x0) + (narrow ? 8 : 12), y: Y(b.s) + fs + (narrow ? 1 : 8), fill: zink, stroke: css(b.fill), "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round", "font-size": fs, "font-weight": 700, "font-family": F }, svg);
-      n.textContent = b.name;
-      const bb = n.getBBox(); taken.push({ x: bb.x - 4, y: bb.y - 2, w: bb.width + 8, h: bb.height + 4 });
-    });
-    if (!rs.length) return;
     const L = rs.length - 1;
+    rs.forEach((r, i) => { const rr = (i === L ? 18 : 9); taken.push({ x: X(r.dia) - rr, y: Y(r.sys) - rr, w: rr * 2, h: rr * 2 }); });
+    // the dashed home line counts as taken too
+    taken.push({ x: X(x0), y: Y(135) - 3, w: X(85) - X(x0), h: 6, dash: 1 }, { x: X(85) - 3, y: Y(135), w: 6, h: Y(y0) - Y(135), dash: 1 });
+    // block names, big and bold, near the top-left of each block, nudged to the first spot clear of dots and lines
+    const fs = narrow ? 17 : 20;
+    B.forEach((b, k) => {
+      const inner = B[k + 1], bottom = inner ? Y(inner.s) : Y(y0), right = X(b.d);
+      const n = el("text", { fill: zink, stroke: css(b.fill), "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round", "font-size": fs, "font-weight": 700, "font-family": F }, svg);
+      // try the name on one line; if every spot hits a dot, try it split over two lines
+      const words = b.name.split(" "), tries = words.length > 1 ? [[b.name], [words[0], words.slice(1).join(" ")]] : [[b.name]];
+      let best = null;
+      for (const lines of tries) {
+        n.textContent = ""; lines.forEach((t, li) => { const sp = el("tspan", { dy: li ? fs + 1 : 0 }, n); sp.textContent = t; });
+        const sps = [...n.querySelectorAll("tspan")];
+        const tw = Math.max(...sps.map(sp => sp.getComputedTextLength ? sp.getComputedTextLength() : 80)), th = fs + 3 + (lines.length - 1) * (fs + 1);
+        for (let y = Y(b.s) + fs + 4; y <= Math.max(Y(b.s) + fs + 4, bottom - 6 - (lines.length - 1) * (fs + 1)); y += 4) {
+          for (let x = X(x0) + 8; x + tw <= right - 6 || x === X(x0) + 8; x += 12) {
+            const box = { x: x - 3, y: y - fs + 1, w: tw + 6, h: th };
+            const score = taken.filter(q => meets(q, box)).reduce((a, q) => a + (q.dash ? 40 : 1000), 0) + (y - Y(b.s)) + (x - X(x0)) * 0.5 + (lines.length - 1) * 30;
+            if (!best || score < best.score) best = { score, x, y, box, lines };
+          }
+        }
+        if (best.score < 1000) break;
+      }
+      n.textContent = ""; best.lines.forEach((t, li) => { const sp = el("tspan", { x: best.x, dy: li ? fs + 1 : 0 }, n); sp.textContent = t; });
+      n.setAttribute("x", best.x); n.setAttribute("y", best.y);
+      taken.push(best.box);
+    });
+    taken.splice(rs.length, 2); // the dashed line can sit under reading labels
+    if (!rs.length) return;
     rs.forEach((r, i) => {
       const x = X(r.dia), y = Y(r.sys), gp = r.where === "gp";
       if (i === L) {
@@ -986,8 +1022,6 @@ footer p + p { margin-top: 8px; }
         el("circle", { cx: x, cy: y, r: 10, fill: zink, stroke: surf, "stroke-width": 3 }, svg);
       } else if (gp) el("rect", { x: x - 7, y: y - 7, width: 14, height: 14, rx: 2, fill: zink, stroke: surf, "stroke-width": 2 }, svg);
       else el("circle", { cx: x, cy: y, r: 7, fill: zink, stroke: surf, "stroke-width": 2 }, svg);
-      const rr = (i === L ? 18 : 9);
-      taken.push({ x: x - rr, y: y - rr, w: rr * 2, h: rr * 2 });
     });
     // labels: the latest reading and the highest one, each in the first spot that misses everything else
     const halo = { fill: zink, "font-size": 16, "font-weight": 700, "font-family": F, stroke: surf, "stroke-width": 5, "paint-order": "stroke", "stroke-linejoin": "round" };
@@ -1044,16 +1078,32 @@ footer p + p { margin-top: 8px; }
     const X = v => m.l + (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min) * (W - m.l - m.r);
     const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": o.label });
     wrap.innerHTML = ""; wrap.appendChild(svg);
-    const y = 24, h = 12, f = "Atkinson Hyperlegible, sans-serif";
+    const y = 24, h = 12, f = "Atkinson Hyperlegible, sans-serif", below = [], above = [];
     el("rect", { x: m.l, y, width: W - m.l - m.r, height: h, rx: 6, fill: css("--line") }, svg);
     (o.zones || []).forEach(z => {
       el("rect", { x: X(z.from) + 1, y, width: Math.max(0, X(z.to) - X(z.from) - 2), height: h, rx: 4, fill: z.fill }, svg);
-      if (z.label) { const t = el("text", { x: (X(z.from) + X(z.to)) / 2, y: y + h + 18, "text-anchor": "middle", fill: z.ink || css("--ink-2"), "font-size": 15, "font-family": f, "font-weight": z.bold ? 700 : 400 }, svg); t.textContent = z.label; }
+      if (z.label) { const t = el("text", { x: (X(z.from) + X(z.to)) / 2, y: y + h + 18, "text-anchor": "middle", fill: z.ink || css("--ink-2"), "font-size": W < 480 ? 14 : 15, "font-family": f, "font-weight": z.bold ? 700 : 400 }, svg); t.textContent = z.label; below.push(t); }
     });
     (o.ticks || []).forEach(k => {
       if (!k.noLine) el("line", { x1: X(k.v), x2: X(k.v), y1: y - 6, y2: y, stroke: css("--ink-2"), "stroke-width": 1.5 }, svg);
-      const t = el("text", { x: X(k.v), y: y - 10, "text-anchor": k.anchor || "middle", fill: css("--ink-2"), "font-size": 15, "font-family": f }, svg); t.textContent = k.label;
+      const t = el("text", { x: X(k.v), y: y - 10, "text-anchor": k.anchor || "middle", fill: css("--ink-2"), "font-size": 15, "font-family": f }, svg); t.textContent = k.label; above.push(t);
     });
+    // keep labels inside the edges; if two would touch, drop the second to a row further out
+    const fit = (list, step) => {
+      const rows = [[], []];
+      list.forEach(t => {
+        let b = t.getBBox();
+        if (b.x < 2) { t.setAttribute("text-anchor", "start"); t.setAttribute("x", m.l - 4); b = t.getBBox(); }
+        if (b.x + b.width > W - 2) { t.setAttribute("text-anchor", "end"); t.setAttribute("x", W - m.r + 4); b = t.getBBox(); }
+        const clash = r => r.some(q => b.x < q.x + q.width + 12 && q.x < b.x + b.width + 12);
+        const ri = clash(rows[0]) && !clash(rows[1]) ? 1 : 0;
+        if (ri) t.setAttribute("y", +t.getAttribute("y") + step);
+        rows[ri].push(b);
+      });
+    };
+    fit(below, 18); fit(above, -18);
+    const bb = svg.getBBox(), top = Math.min(0, Math.floor(bb.y) - 2), bot = Math.max(Hh, Math.ceil(bb.y + bb.height) + 4);
+    svg.setAttribute("viewBox", `0 ${top} ${W} ${bot - top}`);
     if (o.value == null) return;
     const g = el("g", { class: "marker", transform: `translate(${reduce ? X(o.value) : X(o.min)},0)` }, svg);
     el("circle", { cx: 0, cy: y + h / 2, r: 9, fill: css("--series-1"), stroke: css("--card"), "stroke-width": 3 }, g);
@@ -1070,7 +1120,7 @@ footer p + p { margin-top: 8px; }
     const tiles = [
       { href: "#bp", lab: "Blood pressure", v: `${last.sys}/${last.dia}`, s: `${MON[d.getMonth()]} ${d.getFullYear()}, ${WHERE[last.where] || last.where}`, p: pill(st.kind, st.label) },
       { href: "#weight", lab: "Weight", v: `${num(kg)} kg`, s: `BMI ${bmi.toFixed(1)}`, p: bmi >= 30 ? pill("serious", "Too high") : bmi >= 25 ? pill("warn", "A bit high") : pill("good", "Healthy") },
-      { href: "#bloods", lab: "Blood tests", v: `${latestTests.length - flagged.length} of ${latestTests.length}`, s: "normal in Sep 2026", p: flagged.length ? pill("warn", `${flagged.length} to watch`) : pill("good", "All normal") },
+      { href: "#bloods", lab: "Blood tests", v: `${latestTests.length - flagged.length} of ${latestTests.length}`, s: "normal in <span class=\"nw\">Sep 2026</span>", p: flagged.length ? pill("warn", `${flagged.length} to watch`) : pill("good", "All normal") },
       { href: "#help", lab: "Alcohol", v: `${H.alcoholUnits} units`, s: "a week (limit is 14)", p: pill("warn", "At the limit") }
     ];
     $("#tiles").innerHTML = tiles.map(t => `<a class="tile" href="${t.href}"><span class="lab">${t.lab}</span><span class="v">${t.v}</span><span class="s">${t.s}</span>${t.p}</a>`).join("");
@@ -1215,7 +1265,7 @@ footer p + p { margin-top: 8px; }
     const tbl = $("#readings");
     if (!mine.length) { tbl.innerHTML = `<tr><td class="muted">No home readings yet. Your first one will appear here.</td></tr>`; $("#avg").innerHTML = ""; $("#share").hidden = !loadW().length; return; }
     $("#share").hidden = !local.length && !loadW().length;
-    tbl.innerHTML = mine.slice(0, 30).map(r => { const st = bpStatus(r.sys, r.dia, r.where); return `<tr><td><b>${r.sys}/${r.dia}</b><span class="sub">${fmtD(parseD(r.date))} · ${WHERE[r.where]}${r.fixed ? " · sent" : ""}${r.pulse ? " · pulse " + r.pulse : ""}${r.kg ? " · " + r.kg + " kg" : ""}</span></td><td>${pill(st.kind, st.label)}${r.fixed ? "" : `<br><button class="x" data-del="${r.id}">Remove</button>`}</td></tr>`; }).join("");
+    tbl.innerHTML = mine.slice(0, 30).map(r => { const st = bpStatus(r.sys, r.dia, r.where); return `<tr><td><b>${r.sys}/${r.dia}</b><span class="sub">${fmtD(parseD(r.date))} · ${WHERE[r.where]}${r.pulse ? " · pulse " + r.pulse : ""}${r.kg ? " · " + r.kg + " kg" : ""}</span></td><td>${pill(st.kind, st.label)}${r.fixed ? "" : `<br><button class="x" data-del="${r.id}">Remove</button>`}</td></tr>`; }).join("");
     const home = local.filter(r => r.where === "home" && (Date.now() - parseD(r.date)) < 8 * 864e5);
     if (home.length >= 2) {
       const as = Math.round(home.reduce((s, r) => s + r.sys, 0) / home.length), ad = Math.round(home.reduce((s, r) => s + r.dia, 0) / home.length);
@@ -1248,11 +1298,11 @@ footer p + p { margin-top: 8px; }
     ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
     const band = css("--band");
     rangeBar($("#bmi-bar"), {
-      label: `BMI ${bmi.toFixed(1)}`, min: 16, max: 40, value: bmi,
+      label: `BMI ${bmi.toFixed(1)}`, min: 18, max: 36, value: bmi,
       zones: [
         { from: 18.5, to: 25, fill: band, label: "Healthy", ink: css("--band-ink"), bold: true },
         { from: 25, to: 30, fill: "rgb(251 179 21 / .4)", label: "Overweight" },
-        { from: 30, to: 40, fill: "rgb(241 138 89 / .4)", label: "Obese" }
+        { from: 30, to: 36, fill: "rgb(241 138 89 / .4)", label: "Obese" }
       ],
       ticks: [{ v: 28.9, label: "Average man 65–74", anchor: "end" }, { v: bmi, label: `You ${bmi.toFixed(1)}`, anchor: "start", noLine: true }]
     });
@@ -1303,7 +1353,7 @@ footer p + p { margin-top: 8px; }
     const row = document.createElement("div"); row.className = "test";
     const range = t.rangeText || (t.lo != null && t.hi != null ? `Normal: ${num(t.lo)} to ${num(t.hi)}` : "");
     const hist = idx.length > 1
-      ? `<div class="history">${idx.map((i, k) => `<span>${fmtShort(new Date(dates[i]))}: ${k === idx.length - 1 ? `<b>${num(t.v[i])}</b>` : num(t.v[i])}${k < idx.length - 1 ? " →" : ""}</span>`).join("")}</div>`
+      ? `<div class="history"><span class="h-l">Earlier:</span>${idx.slice(0, -1).map(i => `<span>${fmtShort(new Date(dates[i]))}: ${num(t.v[i])}</span>`).join("")}</div><div class="history"><span class="h-l">Latest:</span><span>${fmtShort(new Date(dates[li]))}: <b>${num(latest)}</b></span></div>`
       : `<div class="history"><span>${fmtD(new Date(dates[li]))}</span></div>`;
     row.innerHTML = `<div class="info">
         <div class="test-top"><div><div class="name">${t.name}</div><div class="val">${num(latest)}<small>${t.unit}</small></div></div>${pill(st.kind, st.label)}</div>
