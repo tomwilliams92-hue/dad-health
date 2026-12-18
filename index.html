@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Dad's health</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
 <meta name="theme-color" content="#d6e4f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -304,6 +307,12 @@ form.log input:focus, form.log select:focus { outline: 2px solid var(--accent); 
 .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 24px; min-height: 52px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-row a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.install[hidden] { display: none; }
+.install { margin-bottom: 24px; border-left: 4px solid var(--accent); }
+.install h3 { font-family: var(--head-font); font-size: 22px; }
+.install .btn-row .btn { flex: 1 1 200px; }
+.install .btn.ghost { border: 2px solid var(--accent); }
 .feedback { display: none; }
 .feedback.on { display: block; }
 table.readings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -352,6 +361,12 @@ footer p + p { margin-top: 8px; }
     <p class="kicker">Dad, age 67 · GP results from March 2024, July 2025 and September 2026</p>
     <h1>Your health at a glance</h1>
   </header>
+  <div class="card install reveal in" id="install" hidden>
+    <div><h3>Put this on your phone</h3>
+    <p class="mt-8">One tap and it sits on your home screen with the other apps. Your readings stay saved on your phone.</p></div>
+    <div class="btn-row mt-16"><button class="btn" type="button" id="install-btn">Add to my phone</button><a class="btn ghost" href="install.html">Show me how</a></div>
+  </div>
+
 
   <nav class="jump" aria-label="Sections">
     <div class="strip">
@@ -1388,6 +1403,22 @@ footer p + p { margin-top: 8px; }
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
     b.replaceWith(f);
   });
+
+  /* ---------- install as an app ---------- */
+  (function () {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    const box = $("#install"), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (standalone) return;
+    let ask = null;
+    box.hidden = false;
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; });
+    $("#install-btn").addEventListener("click", async () => {
+      if (!ask) { location.href = "install.html"; return; }
+      ask.prompt(); const r = await ask.userChoice; ask = null;
+      if (r.outcome === "accepted") box.hidden = true;
+    });
+    addEventListener("appinstalled", () => { box.hidden = true; });
+  })();
 
   function renderAll() { renderSummary(); renderBP(); renderHR(); renderLog(); renderWeight(); renderMeds(); renderTests(); renderGood(); }
   document.querySelectorAll(".tips li").forEach(li => li.insertAdjacentHTML("afterbegin", ICONS.good));
